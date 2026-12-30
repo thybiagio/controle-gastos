@@ -1,0 +1,109 @@
+/* 1. Cores e medidas do site todo */
+:root {
+  --fundo: #0a0820;
+  --texto: #ffffff;
+  --texto-suave: rgba(255, 255, 255, 0.85);
+  --vidro: rgba(255, 255, 255, 0.08);
+  --borda: rgba(255, 255, 255, 0.25);
+  --raio: 28px;
+}
+
+/* 2. Ajustes gerais */
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--texto);
+  background: var(--fundo);
+}
+
+/* 3. Gradiente parado atrás de tudo */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 10% 10%, #7b2ff7, transparent 55%),
+    radial-gradient(circle at 95% 35%, #d6246e, transparent 50%),
+    radial-gradient(circle at 30% 95%, #0a6cff, transparent 55%);
+}
+
+/* 4. Conteúdo, respeitando as bordas do iPhone */
+main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 16px 120px;
+  padding-top: calc(24px + env(safe-area-inset-top));
+  padding-bottom: calc(120px + env(safe-area-inset-bottom));
+}
+
+/* 5. Efeito de vidro */
+.tela,
+.abas {
+  background: var(--vidro);
+  border: 1px solid var(--borda);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+}
+
+.tela {
+  padding: 24px;
+  margin-bottom: 16px;
+  border-radius: var(--raio);
+}
+
+/* 6. Textos */
+h1 {
+  font-size: 28px;
+  letter-spacing: -0.5px;
+}
+
+.tela p {
+  margin-top: 12px;
+  color: var(--texto-suave);
+}
+
+#valor-livre {
+  margin-top: 4px;
+  font-size: 48px;
+  font-weight: 700;
+  letter-spacing: -1.5px;
+  color: var(--texto);
+}
+
+/* 7. Barra de abas flutuante */
+.abas {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  max-width: 448px;
+  margin: 0 auto;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(10, 8, 32, 0.45);
+}
+
+.aba {
+  flex: 1;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texto);
+  background: transparent;
+}
+
+.aba.ativa {
+  background: rgba(255, 255, 255, 0.25);
+}
