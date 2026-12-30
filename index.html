@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Meus Gastos</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+
+<main>
+    <section id="inicio" class="tela ativa">
+        <h1>Início</h1>
+        <p>Livre este mês</p>
+        <p id="valor-livre">R$ 0,00</p>
+    </section>
+
+    <section id="atualizar" class="tela">
+        <h1>Atualizar</h1>
+    </section>
+
+    <section id="proximo" class="tela">
+        <h1>Próximo Mês</h1>
+    </section>
+
+    <section id="historico" class="tela">
+        <h1>Histórico</h1>
+    </section>
+</main>
+
+<nav class="abas" aria-label="Telas">
+    <button type="button" class="aba ativa" data-tela="inicio">Início</button>
+    <button type="button" class="aba" data-tela="atualizar">Atualizar</button>
+    <button type="button" class="aba" data-tela="proximo">Próximo mês</button>
+    <button type="button" class="aba" data-tela="historico">Histórico</button>
+</nav>
+    
+</body>
+</html>
