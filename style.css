@@ -122,7 +122,10 @@ h1 {
   }
 }
 
-/* O traço de cada aba. O app.js muda o desenho: reta vira curva e curva vira reta */
+/* O traço de cada aba é um caminho só: uma reta, uma voltinha e o símbolo da Una.
+   O tracejado mostra apenas um pedaço dele:
+   aba parada = os 30 primeiros pontos (a reta); aba ativa = os 69 do final (o símbolo).
+   Na troca, esse pedaço corre pelo caminho, como a tinta atrás da caneta */
 .traco {
   display: block;
   width: 36px;
@@ -132,13 +135,20 @@ h1 {
   fill: none;
   stroke: var(--vinho);
   stroke-width: 3;
-  stroke-linecap: round;
+  stroke-dasharray: 30 170;
+  stroke-dashoffset: 200;
   opacity: 0.35;
-  transition: opacity 0.45s, stroke-width 0.45s;
+  transition:
+    stroke-dasharray 0.75s cubic-bezier(0.45, 0.05, 0.25, 1),
+    stroke-dashoffset 0.75s cubic-bezier(0.45, 0.05, 0.25, 1),
+    stroke-width 0.75s,
+    opacity 0.35s;
 }
 
 .aba.ativa .traco {
   stroke-width: 5;
+  stroke-dasharray: 69.5 130.5;
+  stroke-dashoffset: 145.9;
   opacity: 1;
 }
 
