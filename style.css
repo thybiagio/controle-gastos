@@ -77,6 +77,7 @@ h1 {
   border-radius: var(--raio-campo);
   font-size: 18px;
   font-weight: 600;
+  white-space: nowrap;
   background: var(--ceu);
 }
 
@@ -99,7 +100,7 @@ h1 {
   flex: 1;
   min-width: 0;
   min-height: 72px;
-  padding: 36px 0 0;
+  padding: 10px 0 0;
   border: 0;
   font: inherit;
   font-size: 12px;
@@ -121,34 +122,24 @@ h1 {
   }
 }
 
-/* O tracinho de cada aba. Na aba ativa ele some e dá lugar à curva */
-.aba::before {
-  content: "";
-  position: absolute;
-  top: 23px;
-  left: calc(50% - 14px);
-  width: 28px;
-  height: 3px;
-  background: var(--vinho);
+/* O traço de cada aba. O app.js muda o desenho: reta vira curva e curva vira reta */
+.traco {
+  display: block;
+  width: 36px;
+  height: 26px;
+  margin: 0 auto 4px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--vinho);
+  stroke-width: 3;
+  stroke-linecap: round;
   opacity: 0.35;
-  transition: opacity 0.3s;
+  transition: opacity 0.45s, stroke-width 0.45s;
 }
 
-.aba.ativa::before {
-  opacity: 0;
-}
-
-/* A curva da Una, que desliza até a aba escolhida */
-.abas::before {
-  content: "";
-  position: absolute;
-  top: 13px;
-  left: var(--lado);
-  width: calc((100% - 2 * var(--lado)) / 4);
-  height: 23px;
-  background: url("marca/una-curva.svg") center / contain no-repeat;
-  transform: translateX(calc(var(--posicao, 0) * 100%));
-  transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+.aba.ativa .traco {
+  stroke-width: 5;
+  opacity: 1;
 }
 
 /* 8. Navegação: só a tela ativa aparece */
@@ -180,8 +171,7 @@ h1 {
     animation: none;
   }
 
-  .aba::before,
-  .abas::before {
+  .traco {
     transition: none;
   }
 }
