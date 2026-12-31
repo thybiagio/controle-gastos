@@ -1,0 +1,14 @@
+{
+  "name": "Una",
+  "short_name": "Una",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff0ea",
+  "theme_color": "#fff0ea",
+  "icons": [
+    { "src": "marca/una-icone-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "marca/una-icone.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
