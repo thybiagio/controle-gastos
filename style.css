@@ -266,3 +266,29 @@ label.cartao-guardado {
   padding: 12px 10px;
   font-size: 16px;
 }
+
+
+/* 13. Backup */
+h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+.backup {
+  padding: 22px;
+}
+
+.backup p {
+  margin-top: 6px;
+}
+
+.botao-claro {
+  margin-top: 10px;
+  color: var(--vinho);
+  background: var(--ceu);
+}
+
+#aviso-backup:not(:empty) {
+  margin-top: 16px;
+}

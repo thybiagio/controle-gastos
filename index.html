@@ -75,6 +75,14 @@
 
     <section id="historico" class="tela">
         <h1>Histórico</h1>
+        <div class="lista backup">
+            <h2>Backup</h2>
+            <p>Um arquivo com todos os seus meses. Guarde num lugar seguro.</p>
+            <button type="button" class="botao" id="fazer-backup">Fazer backup</button>
+            <button type="button" class="botao botao-claro" id="restaurar-backup">Restaurar backup</button>
+            <input type="file" id="arquivo-backup" accept=".json,application/json" hidden>
+            <p id="aviso-backup" role="status"></p>
+        </div>
     </section>
 </main>
 

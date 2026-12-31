@@ -120,3 +120,82 @@ function preencherFormulario() {
 mesEscolhido.addEventListener('change', preencherFormulario);
 
 preencherFormulario();
+
+
+/* Backup: um arquivo com todos os meses */
+const arquivoBackup = document.querySelector('#arquivo-backup');
+const avisoBackup = document.querySelector('#aviso-backup');
+
+async function fazerBackup() {
+    const texto = JSON.stringify({ app: 'una', meses: lerMeses() }, null, 2);
+    const dia = new Date().toLocaleDateString('pt-BR').replaceAll('/', '-');
+    const arquivo = new File([texto], 'backup-una-' + dia + '.json', { type: 'application/json' });
+
+    const noCelular = window.matchMedia('(pointer: coarse)').matches;
+
+    if (noCelular && navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+        try {
+            await navigator.share({ files: [arquivo] });
+            avisoBackup.textContent = 'Backup pronto. Confira se o arquivo foi salvo.';
+        } catch (erro) {
+            avisoBackup.textContent = 'O backup não foi salvo.';
+        }
+        return;
+    }
+
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(arquivo);
+    link.download = arquivo.name;
+    link.click();
+    avisoBackup.textContent = 'Backup pronto. Confira nos seus downloads.';
+}
+
+function backupValido(dados) {
+    if (!dados || dados.app !== 'una' || !dados.meses) {
+        return false;
+    }
+
+    return Object.entries(dados.meses).every(([nome, mes]) => {
+        const campos = ['guardado', 'salario', 'fixos', 'fatura', 'mercado', 'outros'];
+        return /^\d{4}-\d{2}$/.test(nome) && mes && campos.every(campo => Number.isFinite(mes[campo]));
+    });
+}
+
+async function restaurarBackup() {
+    const arquivo = arquivoBackup.files[0];
+
+    if (!arquivo) {
+        return;
+    }
+
+    let dados = null;
+
+    try {
+        dados = JSON.parse(await arquivo.text());
+    } catch (erro) {
+        dados = null;
+    }
+
+    arquivoBackup.value = '';
+
+    if (!backupValido(dados)) {
+        avisoBackup.textContent = 'Este arquivo não é um backup da Una. Nada foi mudado.';
+        return;
+    }
+
+    const quantos = Object.keys(dados.meses).length;
+
+    if (!confirm('Trocar os dados deste aparelho pelos do backup? Meses no arquivo: ' + quantos)) {
+        avisoBackup.textContent = 'Nada foi mudado.';
+        return;
+    }
+
+    localStorage.setItem(CHAVE, JSON.stringify(dados.meses));
+    mostrarInicio();
+    preencherFormulario();
+    avisoBackup.textContent = 'Backup restaurado.';
+}
+
+document.querySelector('#fazer-backup').addEventListener('click', fazerBackup);
+document.querySelector('#restaurar-backup').addEventListener('click', () => arquivoBackup.click());
+arquivoBackup.addEventListener('change', restaurarBackup);
