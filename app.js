@@ -34,3 +34,30 @@ formMes.addEventListener('submit', evento => {
     evento.preventDefault();
 });
 
+const livrePrevia = document.querySelector('#livre-previa');
+const emReais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+function lerValor(texto) {
+    const limpo = texto.replace(/\.(?=\d{3})/g, '').replace(',', '.');
+    return Number(limpo) || 0;
+}
+
+function lerFormulario() {
+    const mes = {};
+
+    for (const [nome, texto] of new FormData(formMes)) {
+        mes[nome] = lerValor(texto);
+    }
+
+    return mes;
+}
+
+function calcularLivre(mes) {
+    return mes.salario - mes.guardado - mes.fixos - mes.fatura - mes.mercado - mes.outros;
+}
+
+formMes.addEventListener('input', () => {
+    const livre = calcularLivre(lerFormulario());
+    livrePrevia.textContent = emReais.format(livre);
+});
+
