@@ -95,3 +95,28 @@ const numeroDoMes = String(hoje.getMonth() + 1).padStart(2, '0');
 mesEscolhido.value = hoje.getFullYear() + '-' + numeroDoMes;
 
 mostrarInicio();
+
+
+
+/* Traz de volta um mês já salvo */
+function escreverValor(numero) {
+    if (!numero) {
+        return '';
+    }
+
+    return numero.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function preencherFormulario() {
+    const mes = lerMeses()[mesEscolhido.value] || {};
+
+    for (const campo of formMes.querySelectorAll('input[name]')) {
+        campo.value = escreverValor(mes[campo.name]);
+    }
+
+    formMes.dispatchEvent(new Event('input'));
+}
+
+mesEscolhido.addEventListener('change', preencherFormulario);
+
+preencherFormulario();
