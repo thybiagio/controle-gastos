@@ -257,3 +257,12 @@ label.cartao-guardado {
   background: var(--vinho);
   cursor: pointer;
 }
+
+/* 12. Escolha do mês */
+.campo-mes {
+  flex: 1;
+  min-width: 0;
+  max-width: 230px;
+  padding: 12px 10px;
+  font-size: 16px;
+}

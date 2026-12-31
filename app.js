@@ -27,6 +27,9 @@ const formMes = document.querySelector('#form-mes');
 
 formMes.addEventListener('submit', evento => {
     evento.preventDefault();
+    salvarMes(mesEscolhido.value, lerFormulario());
+    mostrarInicio();
+    abrirTela('inicio');
 });
 
 const livrePrevia = document.querySelector('#livre-previa');
@@ -56,3 +59,39 @@ formMes.addEventListener('input', () => {
     livrePrevia.textContent = emReais.format(livre);
 });
 
+/* Meses salvos no aparelho */
+const CHAVE = 'una-meses';
+const mesEscolhido = document.querySelector('#mes-escolhido');
+const totalGuardado = document.querySelector('#total-guardado');
+const valorLivre = document.querySelector('#valor-livre');
+
+function lerMeses() {
+    return JSON.parse(localStorage.getItem(CHAVE)) || {};
+}
+
+function salvarMes(nome, mes) {
+    const meses = lerMeses();
+    meses[nome] = mes;
+    localStorage.setItem(CHAVE, JSON.stringify(meses));
+}
+
+function mostrarInicio() {
+    const meses = lerMeses();
+    const nomes = Object.keys(meses).sort();
+    let total = 0;
+
+    for (const nome of nomes) {
+        total += meses[nome].guardado;
+    }
+
+    const ultimo = meses[nomes[nomes.length - 1]];
+
+    totalGuardado.textContent = emReais.format(total);
+    valorLivre.textContent = emReais.format(ultimo ? calcularLivre(ultimo) : 0);
+}
+
+const hoje = new Date();
+const numeroDoMes = String(hoje.getMonth() + 1).padStart(2, '0');
+mesEscolhido.value = hoje.getFullYear() + '-' + numeroDoMes;
+
+mostrarInicio();
