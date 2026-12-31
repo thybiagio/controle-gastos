@@ -3,7 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Meus Gastos</title>
+    <meta name="theme-color" content="#fff0ea">
+    <title>Una</title>
+    <link rel="icon" href="marca/una-icone.svg">
+    <link rel="apple-touch-icon" href="marca/una-icone-180.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap">
     <link rel="stylesheet" href="style.css">
     <script src="app.js" defer></script>
 </head>
@@ -11,9 +17,17 @@
 
 <main>
     <section id="inicio" class="tela ativa">
-        <h1>Início</h1>
-        <p>Livre este mês</p>
-        <p id="valor-livre">R$ 0,00</p>
+        <h1><img class="logo" src="marca/una-logo.svg" alt="Una" width="84" height="30"></h1>
+
+        <div class="cartao-guardado">
+            <p>Você guardou</p>
+            <p id="total-guardado" class="valor-grande">R$ 0,00</p>
+        </div>
+
+        <div class="linha">
+            <span>Livre para gastar</span>
+            <strong id="valor-livre" class="valor-mes">R$ 0,00</strong>
+        </div>
     </section>
 
     <section id="atualizar" class="tela">
@@ -21,7 +35,7 @@
     </section>
 
     <section id="proximo" class="tela">
-        <h1>Próximo Mês</h1>
+        <h1>Próximo mês</h1>
     </section>
 
     <section id="historico" class="tela">
@@ -35,6 +49,6 @@
     <button type="button" class="aba" data-tela="proximo">Próximo mês</button>
     <button type="button" class="aba" data-tela="historico">Histórico</button>
 </nav>
-    
+
 </body>
 </html>

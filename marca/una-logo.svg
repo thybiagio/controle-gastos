@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 296 106" fill="none" stroke="#3b0d1c" stroke-width="22" role="img" aria-label="Una">
+  <!-- u e n: um traço só -->
+  <path d="M12 2V54A38 38 0 0 0 88 54V50A38 38 0 0 1 164 50V104"/>
+  <!-- a -->
+  <circle cx="244" cy="53" r="39"/>
+  <path d="M283 2V104"/>
+</svg>

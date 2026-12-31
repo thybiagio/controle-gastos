@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="Una">
+  <!-- sem cantos arredondados: o iPhone arredonda sozinho -->
+  <rect width="180" height="180" fill="#ff7152"/>
+  <g transform="translate(32.400 55.300) scale(.6545)" fill="none" stroke="#3b0d1c" stroke-width="25">
+    <path d="M13 2V54A37.500 37.500 0 0 0 88 54V50A37.500 37.500 0 0 1 163 50V104"/>
+  </g>
+</svg>

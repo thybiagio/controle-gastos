@@ -1,11 +1,13 @@
-/* 1. Cores e medidas do site todo */
+/* 1. Cores e medidas da marca Una */
 :root {
-  --fundo: #0a0820;
-  --texto: #ffffff;
-  --texto-suave: rgba(255, 255, 255, 0.85);
-  --vidro: rgba(255, 255, 255, 0.08);
-  --borda: rgba(255, 255, 255, 0.25);
-  --raio: 28px;
+  --coral: #ff7152;  /* o que foi guardado */
+  --vinho: #3b0d1c;  /* texto, curva e botões */
+  --ceu: #bfd0ff;    /* o dinheiro do mês */
+  --claro: #fff0ea;  /* fundo */
+  --branco: #ffffff; /* cartões de lista */
+  --linha: rgba(59, 13, 28, 0.12);
+  --raio-cartao: 30px;
+  --raio-campo: 16px;
 }
 
 /* 2. Ajustes gerais */
@@ -16,103 +18,135 @@
 
 body {
   min-height: 100vh;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: var(--texto);
-  background: var(--fundo);
+  font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--vinho);
+  background: var(--claro);
 }
 
-/* 3. Gradiente parado atrás de tudo */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(circle at 10% 10%, #7b2ff7, transparent 55%),
-    radial-gradient(circle at 95% 35%, #d6246e, transparent 50%),
-    radial-gradient(circle at 30% 95%, #0a6cff, transparent 55%);
-}
-
-/* 4. Conteúdo, respeitando as bordas do iPhone */
+/* 3. Conteúdo, respeitando as bordas do iPhone */
 main {
   max-width: 480px;
   margin: 0 auto;
-  padding: 24px 16px 120px;
-  padding-top: calc(24px + env(safe-area-inset-top));
-  padding-bottom: calc(120px + env(safe-area-inset-bottom));
+  padding: 32px 22px 112px;
+  padding-top: calc(32px + env(safe-area-inset-top));
+  padding-bottom: calc(112px + env(safe-area-inset-bottom));
 }
 
-/* 5. Efeito de vidro */
-.tela,
-.abas {
-  background: var(--vidro);
-  border: 1px solid var(--borda);
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
-  backdrop-filter: blur(24px) saturate(140%);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
-}
-
-.tela {
-  padding: 24px;
-  margin-bottom: 16px;
-  border-radius: var(--raio);
-}
-
-/* 6. Textos */
+/* 4. Textos e logo */
 h1 {
-  font-size: 28px;
-  letter-spacing: -0.5px;
-}
-
-.tela p {
-  margin-top: 12px;
-  color: var(--texto-suave);
-}
-
-#valor-livre {
-  margin-top: 4px;
-  font-size: 48px;
-  font-weight: 700;
+  margin-bottom: 20px;
+  font-size: 29px;
+  font-weight: 600;
+  line-height: 1.12;
   letter-spacing: -1.5px;
-  color: var(--texto);
 }
 
-/* 7. Barra de abas flutuante */
-.abas {
-  position: fixed;
-  left: 16px;
-  right: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
+.logo {
+  display: block;
+}
+
+/* 5. Cartão coral: um por tela, sempre com o valor guardado */
+.cartao-guardado {
+  padding: 24px 22px;
+  border-radius: var(--raio-cartao);
+  background: var(--coral);
+}
+
+.valor-grande {
+  margin-top: 4px;
+  font-size: clamp(38px, 12vw, 54px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -3px;
+}
+
+/* 6. Linha de lista: nome de um lado, valor do outro */
+.linha {
   display: flex;
-  max-width: 448px;
-  margin: 0 auto;
-  padding: 6px;
-  border-radius: 999px;
-  background: rgba(10, 8, 32, 0.45);
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 14px 0;
+}
+
+.valor-mes {
+  padding: 6px 12px;
+  border-radius: var(--raio-campo);
+  font-size: 18px;
+  font-weight: 600;
+  background: var(--ceu);
+}
+
+/* 7. Barra de abas */
+.abas {
+  --lado: max(8px, calc((100% - 480px) / 2));
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  padding: 0 var(--lado);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1.5px solid var(--linha);
+  background: var(--claro);
 }
 
 .aba {
+  position: relative;
   flex: 1;
-  min-height: 48px;
-  padding: 0;
+  min-width: 0;
+  min-height: 72px;
+  padding: 36px 0 0;
   border: 0;
-  border-radius: 999px;
   font: inherit;
   font-size: 12px;
-  font-weight: 600;
-  color: var(--texto);
+  white-space: nowrap;
+  color: var(--vinho);
   background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
+.aba.ativa {
+  font-weight: 600;
+}
+
+/* Letra um pouco menor em telas estreitas, para caber "Próximo mês" */
+@media (max-width: 359px) {
+  .aba {
+    font-size: 11px;
+  }
+}
+
+/* O tracinho de cada aba. Na aba ativa ele some e dá lugar à curva */
+.aba::before {
+  content: "";
+  position: absolute;
+  top: 23px;
+  left: calc(50% - 14px);
+  width: 28px;
+  height: 3px;
+  background: var(--vinho);
+  opacity: 0.35;
+  transition: opacity 0.3s;
+}
+
+.aba.ativa::before {
+  opacity: 0;
+}
+
+/* A curva da Una, que desliza até a aba escolhida */
 .abas::before {
   content: "";
   position: absolute;
-  top: 6px;
-  bottom: 6px;
-  left: 6px;
-  width: calc((100% - 12px) / 4);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.25);
+  top: 13px;
+  left: var(--lado);
+  width: calc((100% - 2 * var(--lado)) / 4);
+  height: 23px;
+  background: url("marca/una-curva.svg") center / contain no-repeat;
   transform: translateX(calc(var(--posicao, 0) * 100%));
   transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -130,30 +164,23 @@ h1 {
 @keyframes entrar {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.98);
+    transform: translateY(16px);
   }
 }
 
-.aba {
-  position: relative;
-  min-width: 0;
-  cursor: pointer;
-  opacity: 0.7;
-  transition: opacity 0.5s;
-  -webkit-tap-highlight-color: transparent;
+/* 9. Contorno para quem navega pelo teclado */
+:focus-visible {
+  outline: 3px solid var(--vinho);
+  outline-offset: -3px;
 }
 
-.aba.ativa {
-  opacity: 1;
-}
-
-/* 9. Respeita quem prefere menos movimento */
+/* 10. Respeita quem prefere menos movimento */
 @media (prefers-reduced-motion: reduce) {
   .tela.ativa {
     animation: none;
   }
 
-  .aba,
+  .aba::before,
   .abas::before {
     transition: none;
   }
