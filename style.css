@@ -100,56 +100,59 @@ h1 {
   flex: 1;
   min-width: 0;
   min-height: 72px;
-  padding: 10px 0 0;
+  padding: 0;
   border: 0;
   font: inherit;
-  font-size: 12px;
-  white-space: nowrap;
   color: var(--vinho);
   background: transparent;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
-.aba.ativa {
-  font-weight: 600;
-}
-
-/* Letra um pouco menor em telas estreitas, para caber "Próximo mês" */
-@media (max-width: 359px) {
-  .aba {
-    font-size: 11px;
-  }
-}
-
-/* O traço de cada aba é um caminho só: uma reta, uma voltinha e o símbolo da Una.
-   O tracejado mostra apenas um pedaço dele:
-   aba parada = os 30 primeiros pontos (a reta); aba ativa = os 69 do final (o símbolo).
-   Na troca, esse pedaço corre pelo caminho, como a tinta atrás da caneta */
-.traco {
+/* Ícones desenhados com as peças do logo: o u, o n e a curva */
+.icone {
   display: block;
-  width: 36px;
-  height: 26px;
-  margin: 0 auto 4px;
-  overflow: visible;
+  width: 60px;
+  height: 42px;
+  margin: 0 auto;
+  padding: 6px 15px;
+  border-radius: 999px;
   fill: none;
   stroke: var(--vinho);
   stroke-width: 3;
-  stroke-dasharray: 30 170;
-  stroke-dashoffset: 200;
-  opacity: 0.35;
-  transition:
-    stroke-dasharray 0.75s cubic-bezier(0.45, 0.05, 0.25, 1),
-    stroke-dashoffset 0.75s cubic-bezier(0.45, 0.05, 0.25, 1),
-    stroke-width 0.75s,
-    opacity 0.35s;
+  stroke-linejoin: round;
+  opacity: 0.6;
+  transition: background 0.3s, opacity 0.3s;
 }
 
-.aba.ativa .traco {
-  stroke-width: 5;
-  stroke-dasharray: 69.5 130.5;
-  stroke-dashoffset: 145.9;
+.aba.ativa .icone {
+  background: var(--coral);
   opacity: 1;
+}
+
+/* Ao escolher a aba, o ícone é escrito como se fosse à caneta */
+.aba.ativa .icone path {
+  animation: escrever 0.7s cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+
+@keyframes escrever {
+  from {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* O nome não aparece, mas continua no código para o leitor de tela do iPhone */
+.nome-aba {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 /* 8. Navegação: só a tela ativa aparece */
@@ -181,8 +184,12 @@ h1 {
     animation: none;
   }
 
-  .traco {
+  .icone {
     transition: none;
+  }
+
+  .aba.ativa .icone path {
+    animation: none;
   }
 }
 
