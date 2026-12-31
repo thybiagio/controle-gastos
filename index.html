@@ -31,7 +31,34 @@
     </section>
 
     <section id="atualizar" class="tela">
-        <h1>Atualizar</h1>
+        <h1>Como foi o mês?</h1>
+
+        <form id="form-mes">
+            <label class="cartao-guardado">
+                Guardei
+                <input class="campo-grande" name="guardado" inputmode="decimal" autocomplete="off" placeholder="0,00">
+            </label>
+
+            <div class="lista">
+                <label class="linha">Salário
+                    <input class="campo" name="salario" inputmode="decimal" autocomplete="off" placeholder="0,00">
+                </label>
+                <label class="linha">Contas fixas
+                    <input class="campo" name="fixos" inputmode="decimal" autocomplete="off" placeholder="0,00">
+                </label>
+                <label class="linha">Fatura do cartão
+                    <input class="campo" name="fatura" inputmode="decimal" autocomplete="off" placeholder="0,00">
+                </label>
+                <label class="linha">Mercado fora do cartão
+                    <input class="campo" name="mercado" inputmode="decimal" autocomplete="off" placeholder="0,00">
+                </label>
+                <label class="linha">Outros no débito
+                    <input class="campo" name="outros" inputmode="decimal" autocomplete="off" placeholder="0,00">
+                </label>
+            </div>
+
+            <button type="submit" class="botao">Unir este mês</button>
+        </form>
     </section>
 
     <section id="proximo" class="tela">

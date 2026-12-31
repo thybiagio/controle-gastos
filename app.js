@@ -28,5 +28,9 @@ abas.forEach(aba => {
 
 abrirTela("inicio");
 
+const formMes = document.querySelector('#form-mes');
 
+formMes.addEventListener('submit', evento => {
+    evento.preventDefault();
+});
 
