@@ -11,16 +11,17 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap">
-    <link rel="stylesheet" href="style.css?v=10">
-    <script src="movimento.js?v=10" defer></script>
-    <script src="planos.js?v=10" defer></script>
-    <script src="fatura.js?v=10" defer></script>
-    <script src="app.js?v=10" defer></script>
+    <link rel="stylesheet" href="style.css?v=11">
+    <script src="movimento.js?v=11" defer></script>
+    <script src="planos.js?v=11" defer></script>
+    <script src="fatura.js?v=11" defer></script>
+    <script src="app.js?v=11" defer></script>
 </head>
 <body class="abrindo">
 
 <main>
     <section id="inicio" class="tela ativa">
+        <div class="topo">
         <h1>
             <svg class="logo" viewBox="0 0 296 106" width="84" height="30" role="img" aria-label="Una">
                 <path pathLength="1" d="M12 2V54A38 38 0 0 0 88 54V50A38 38 0 0 1 164 50V104"/>
@@ -28,6 +29,17 @@
                 <path pathLength="1" d="M283 2V104"/>
             </svg>
         </h1>
+        <div class="acoes">
+            <button type="button" class="acao" id="abrir-lembrete" aria-label="Lembrete" aria-expanded="false">
+                <svg class="simbolo" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 23V14A8 8 0 0 1 24 14V23M4 23H28M12.5 26.5A3.5 3 0 0 0 19.5 26.5"/></svg>
+                <span class="acao-nome">Lembrete</span>
+            </button>
+            <button type="button" class="acao" id="abrir-retirada" aria-label="Retirar" aria-expanded="false">
+                <svg class="simbolo" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 15V18A11 11 0 0 0 27 18V15M16 20V4M10.5 9.5L16 4 21.5 9.5"/></svg>
+                <span class="acao-nome">Retirar</span>
+            </button>
+        </div>
+        </div>
 
         <div class="cartao-guardado">
             <p>Você tem guardado</p>
@@ -36,6 +48,21 @@
         </div>
 
         <p id="frase" class="frase"></p>
+
+        <button type="button" class="botao" id="comecar" hidden>Unir o primeiro mês</button>
+
+        <div class="quadros" id="quadros-inicio">
+            <button type="button" class="quadro" id="quadro-teto">
+                <span id="nome-quadro-teto"></span>
+                <strong id="valor-quadro-teto"></strong>
+                <small id="nota-quadro-teto"></small>
+            </button>
+            <button type="button" class="quadro" id="quadro-mes">
+                <span id="nome-quadro-mes"></span>
+                <strong id="valor-quadro-mes"></strong>
+                <small id="nota-quadro-mes"></small>
+            </button>
+        </div>
 
         <button type="button" class="lista cartao-meta" id="cartao-meta" hidden>
             <span class="linha">
@@ -46,15 +73,20 @@
             <span id="frase-meta"></span>
         </button>
 
-        <div class="acoes">
-            <button type="button" class="botao-texto" id="criar-meta">Criar uma meta</button>
-            <button type="button" class="botao-texto" id="abrir-lembrete">Lembrete mensal</button>
-            <button type="button" class="botao-texto" id="abrir-retirada">Tirar da poupança</button>
-        </div>
+        <button type="button" class="lista convite-meta" id="criar-meta">
+            <svg class="simbolo" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 29V4M8 5H25L20 11.5 25 18H8"/></svg>
+            <span>Guardar para quê?<small>Crie uma meta e veja quando chega</small></span>
+        </button>
     </section>
 
     <section id="atualizar" class="tela">
-        <h1>Para onde vai o salário?</h1>
+        <div class="topo">
+            <h1>Para onde vai o salário?</h1>
+            <button type="button" class="acao" id="apagar-mes" aria-label="Apagar" aria-expanded="false" hidden>
+                <svg class="simbolo" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9H27M9 9V23A5 5 0 0 0 14 28H18A5 5 0 0 0 23 23V9M12.5 9V4.5H19.5V9"/></svg>
+                <span class="acao-nome">Apagar</span>
+            </button>
+        </div>
 
         <form id="form-mes">
             <label class="linha linha-mes">Mês
@@ -69,11 +101,11 @@
                     <input class="campo" name="fixos" inputmode="decimal" autocomplete="off" placeholder="0,00">
                 </label>
                 <div class="linha">
-                    <div>
-                        <label for="campo-fatura">Fatura do cartão</label>
-                        <button type="button" class="botao-texto botao-fatura" id="ler-fatura">Ler do PDF</button>
-                        <input type="file" id="arquivo-fatura" accept=".pdf,application/pdf" hidden>
-                    </div>
+                    <label for="campo-fatura">Fatura</label>
+                    <button type="button" class="botao-fatura" id="ler-fatura" aria-label="Ler a fatura do PDF">
+                        <svg class="simbolo" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 4H18L25 11V28H7ZM18 4V11H25"/></svg>PDF
+                    </button>
+                    <input type="file" id="arquivo-fatura" accept=".pdf,application/pdf" hidden>
                     <input class="campo" id="campo-fatura" name="fatura" inputmode="decimal" autocomplete="off" placeholder="0,00">
                 </div>
                 <label class="linha">Para o mercado
@@ -90,7 +122,6 @@
             </div>
 
             <button type="submit" class="botao">Unir este mês</button>
-            <button type="button" class="botao botao-claro" id="apagar-mes" hidden>Apagar este mês</button>
         </form>
     </section>
 
@@ -103,28 +134,28 @@
             <p id="origem-proximo"></p>
         </div>
 
-        <form id="form-sugestoes" class="lista cartao-lista" hidden>
-            <h2>Parcelas da fatura</h2>
-            <p>Marque as que entram na previsão.</p>
-            <div id="lista-sugestoes"></div>
-            <button type="submit" class="botao">Adicionar</button>
-            <button type="button" class="botao botao-claro" id="recusar-sugestoes">Agora não</button>
-        </form>
+        <p id="dica-proximo" class="dica"></p>
 
-        <div class="lista">
-            <div class="linha">
-                <span>Salário</span>
-                <strong id="salario-proximo" class="conta-valor">R$ 0,00</strong>
-            </div>
-            <div class="linha">
-                <span>Para o mercado</span>
-                <strong id="mercado-proximo" class="conta-valor">R$ 0,00</strong>
-            </div>
-            <ul id="lista-contas" class="contas"></ul>
-        </div>
+        <details class="lista dobra" id="cartao-sugestoes" hidden>
+            <summary>
+                <h2>Parcelas da fatura</h2>
+                <span class="dobra-valor" id="valor-sugestoes"></span>
+                <svg class="seta" viewBox="0 0 16 12" aria-hidden="true"><path d="M3 2V3.5A5 5 0 0 0 13 3.5V2"/></svg>
+            </summary>
+            <form id="form-sugestoes">
+                <p>Marque as que entram na previsão.</p>
+                <div id="lista-sugestoes"></div>
+                <button type="submit" class="botao">Adicionar</button>
+                <button type="button" class="botao botao-claro" id="recusar-sugestoes">Agora não</button>
+            </form>
+        </details>
 
-        <div id="cartao-teto" class="lista cartao-lista" hidden>
-            <h2>Teto de gastos</h2>
+        <details class="lista dobra" id="cartao-teto" hidden>
+            <summary>
+                <h2 id="titulo-teto">Teto de gastos</h2>
+                <span class="dobra-valor" id="resumo-teto"></span>
+                <svg class="seta" viewBox="0 0 16 12" aria-hidden="true"><path d="M3 2V3.5A5 5 0 0 0 13 3.5V2"/></svg>
+            </summary>
             <label class="linha">Quero guardar
                 <input class="campo" id="campo-alvo" inputmode="decimal" autocomplete="off" placeholder="0,00">
             </label>
@@ -143,24 +174,25 @@
                 </div>
             </div>
             <p id="frase-teto" role="status"></p>
-        </div>
+        </details>
 
-        <p id="dica-proximo" class="dica"></p>
+        <details class="lista dobra" id="cartao-contas">
+            <summary>
+                <h2>Contas e mercado</h2>
+                <span class="dobra-valor" id="resumo-contas"></span>
+                <svg class="seta" viewBox="0 0 16 12" aria-hidden="true"><path d="M3 2V3.5A5 5 0 0 0 13 3.5V2"/></svg>
+            </summary>
+            <div class="linha">
+                <span>Para o mercado</span>
+                <strong id="mercado-proximo" class="conta-valor">R$ 0,00</strong>
+            </div>
+            <ul id="lista-contas" class="contas"></ul>
+            <p id="fim-da-parcela"></p>
+        </details>
 
-        <form id="form-conta" class="lista cartao-lista">
-            <h2>Nova conta</h2>
-            <label class="linha">Nome
-                <input class="campo campo-texto" name="nome" maxlength="40" autocomplete="off" placeholder="Internet" required>
-            </label>
-            <label class="linha">Valor por mês
-                <input class="campo" name="valor" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
-            </label>
-            <label class="linha">Parcelas que faltam
-                <input class="campo" name="parcelas" type="number" inputmode="numeric" min="1" max="420" placeholder="todo mês">
-            </label>
-            <button type="submit" class="botao">Adicionar</button>
-            <p id="aviso-conta" role="status"></p>
-        </form>
+        <button type="button" class="botao-mais" id="abrir-conta" aria-label="Nova conta">
+            <svg class="simbolo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5V27M5 16H27"/></svg>
+        </button>
     </section>
 
     <section id="historico" class="tela">
@@ -171,14 +203,14 @@
             <p id="media-guardada" class="valor-grande">R$ 0,00</p>
         </div>
 
-        <div class="lista">
-            <div class="linha">
+        <div class="quadros">
+            <div class="quadro">
                 <span>Maior sequência</span>
-                <strong id="maior-sequencia" class="conta-valor">0 meses</strong>
+                <strong id="maior-sequencia">0 meses</strong>
             </div>
-            <div class="linha">
+            <div class="quadro">
                 <span>Meses guardando</span>
-                <strong id="meses-guardando" class="conta-valor">0 de 0</strong>
+                <strong id="meses-guardando">0 de 0</strong>
             </div>
         </div>
 
@@ -187,38 +219,73 @@
             <div id="lista-meses"></div>
         </div>
 
-        <div class="lista cartao-lista" id="cartao-categorias" hidden>
-            <h2>Para onde foi o cartão</h2>
+        <details class="lista dobra" id="cartao-categorias" hidden>
+            <summary>
+                <h2>Gastos do cartão</h2>
+                <span class="dobra-valor" id="resumo-categorias"></span>
+                <svg class="seta" viewBox="0 0 16 12" aria-hidden="true"><path d="M3 2V3.5A5 5 0 0 0 13 3.5V2"/></svg>
+            </summary>
             <label class="linha">Fatura de
                 <select class="campo campo-mes" id="mes-categorias"></select>
             </label>
             <ul id="lista-categorias" class="contas"></ul>
-        </div>
+        </details>
 
-        <div class="lista cartao-lista">
-            <h2>Conquistas</h2>
+        <details class="lista dobra" id="cartao-conquistas">
+            <summary>
+                <h2>Conquistas</h2>
+                <span class="dobra-valor" id="resumo-conquistas"></span>
+                <svg class="seta" viewBox="0 0 16 12" aria-hidden="true"><path d="M3 2V3.5A5 5 0 0 0 13 3.5V2"/></svg>
+            </summary>
             <ul id="lista-conquistas" class="conquistas"></ul>
-        </div>
+        </details>
 
-        <div class="lista cartao-lista" id="cartao-retiradas" hidden>
-            <h2>Retiradas</h2>
+        <details class="lista dobra" id="cartao-retiradas" hidden>
+            <summary>
+                <h2>Retiradas</h2>
+                <span class="dobra-valor" id="resumo-retiradas"></span>
+                <svg class="seta" viewBox="0 0 16 12" aria-hidden="true"><path d="M3 2V3.5A5 5 0 0 0 13 3.5V2"/></svg>
+            </summary>
             <ul id="lista-retiradas" class="contas"></ul>
-        </div>
+        </details>
 
-        <div class="lista backup">
-            <h2>Backup</h2>
+        <details class="lista dobra" id="cartao-backup">
+            <summary>
+                <h2>Backup</h2>
+                <span class="dobra-valor"></span>
+                <svg class="seta" viewBox="0 0 16 12" aria-hidden="true"><path d="M3 2V3.5A5 5 0 0 0 13 3.5V2"/></svg>
+            </summary>
             <p>Um arquivo com todos os seus dados da Una. Guarde num lugar seguro.</p>
             <button type="button" class="botao" id="fazer-backup">Fazer backup</button>
             <button type="button" class="botao botao-claro" id="restaurar-backup">Restaurar backup</button>
             <input type="file" id="arquivo-backup" accept=".json,application/json" hidden>
             <p id="aviso-backup" role="status"></p>
-        </div>
+        </details>
     </section>
 </main>
+
+<dialog id="janela-conta" class="janela janela-mais" aria-labelledby="titulo-conta">
+    <form id="form-conta">
+        <h2 id="titulo-conta">Nova conta</h2>
+        <label class="linha">Nome
+            <input class="campo campo-texto" name="nome" maxlength="40" autocomplete="off" placeholder="Internet" required>
+        </label>
+        <label class="linha">Valor por mês
+            <input class="campo" name="valor" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+        </label>
+        <label class="linha">Parcelas que faltam
+            <input class="campo" name="parcelas" type="number" inputmode="numeric" min="1" max="420" placeholder="todo mês">
+        </label>
+        <p id="aviso-conta" role="status"></p>
+        <button type="submit" class="botao">Adicionar</button>
+        <button type="button" class="botao botao-claro" id="cancelar-conta">Cancelar</button>
+    </form>
+</dialog>
 
 <dialog id="janela-retirada" class="janela" aria-labelledby="titulo-retirada">
     <form id="form-retirada">
         <h2 id="titulo-retirada">Tirar da poupança</h2>
+        <p>Diminui o total guardado. Os meses unidos continuam na linha.</p>
         <label class="linha">Valor
             <input class="campo" name="valor" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
         </label>

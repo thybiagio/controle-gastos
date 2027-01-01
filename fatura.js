@@ -260,7 +260,8 @@ function guardarSugestoes(parcelas, vencimento) {
 function mostrarSugestoes() {
     const sugestoes = lerSugestoes();
 
-    formSugestoes.hidden = sugestoes.length === 0;
+    document.querySelector('#cartao-sugestoes').hidden = sugestoes.length === 0;
+    document.querySelector('#valor-sugestoes').textContent = sugestoes.length + (sugestoes.length === 1 ? ' nova' : ' novas');
     document.querySelector('#lista-sugestoes').replaceChildren(...sugestoes.map((conta, i) => {
         const linha = criar('label', 'linha', '');
         const nome = criar('span', 'conta-nome', conta.nome);

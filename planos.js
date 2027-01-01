@@ -17,23 +17,34 @@ function somarContas(contas) {
 }
 
 /* O teto é o salário menos o que se quer guardar. Contas, mercado e cartão cabem nele */
-function mostrarTeto(salario, mercado, contas) {
+function calcularLivre({ salario, certo }) {
+    return Math.round((salario - certo - lerAlvo()) * 100) / 100;
+}
+
+function mostrarTeto(previsao) {
+    const { salario, certo } = previsao;
     const alvo = lerAlvo();
-    const certo = mercado + somarContas(contas);
     const maximo = Math.round((salario - certo) * 100) / 100;
-    const livre = Math.round((maximo - alvo) * 100) / 100;
+    const livre = calcularLivre(previsao);
+    const cabe = alvo > 0 && livre >= 0;
+    let resumo = emReais.format(livre);
     let frase = 'O teto junta contas fixas, mercado e cartão.';
 
     if (alvo <= 0) {
+        resumo = 'definir';
         frase = 'Escreva um valor para ver até onde os gastos podem ir.';
     } else if (maximo <= 0) {
+        resumo = 'não cabe';
         frase = 'As contas já ocupam todo o salário. Mês difícil? Una pouco.';
     } else if (livre < 0) {
+        resumo = 'não cabe';
         frase = 'Esse valor não cabe. O máximo é ' + emReais.format(maximo) + ', sem outros gastos.';
     }
 
     document.querySelector('#cartao-teto').hidden = salario <= 0;
-    document.querySelector('#linhas-teto').hidden = alvo <= 0 || livre < 0;
+    document.querySelector('#linhas-teto').hidden = !cabe;
+    document.querySelector('#titulo-teto').textContent = cabe ? 'Ainda pode gastar' : 'Teto de gastos';
+    document.querySelector('#resumo-teto').textContent = resumo;
     document.querySelector('#valor-teto').textContent = emReais.format(salario - alvo);
     document.querySelector('#certo-teto').textContent = emReais.format(certo);
     document.querySelector('#livre-teto').textContent = emReais.format(livre);

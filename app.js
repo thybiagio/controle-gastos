@@ -534,40 +534,104 @@ function mostrarContas(contas) {
     document.querySelector('#lista-contas').replaceChildren(...itens);
 }
 
-function mostrarProximo() {
+/* Junta o que já dá para saber do próximo mês, a partir do último mês unido */
+function preverProximo() {
     const meses = lerMeses();
+    const ultimo = Object.keys(meses).sort().pop();
     const contas = lerContas();
-    const nomes = Object.keys(meses).sort();
-    const ultimoMes = meses[nomes[nomes.length - 1]];
-    const salario = ultimoMes ? ultimoMes.salario : 0;
-    const mercado = ultimoMes ? ultimoMes.mercado : 0;
-    const sobra = salario - mercado - somarContas(contas);
+    const salario = ultimo ? meses[ultimo].salario : 0;
+    const mercado = ultimo ? meses[ultimo].mercado : 0;
+
+    return { ultimo, contas, salario, mercado, certo: mercado + somarContas(contas) };
+}
+
+function mostrarProximo() {
+    const previsao = preverProximo();
+    const { ultimo, contas, salario, mercado, certo } = previsao;
+    const sobra = salario - certo;
     const proxima = contas.filter(conta => conta.ultimo).sort((a, b) => a.ultimo.localeCompare(b.ultimo))[0];
     let dica = '';
 
-    if (!ultimoMes) {
+    if (!ultimo) {
         dica = 'Una o seu primeiro mês para ver a previsão.';
     } else if (sobra < 0) {
         dica = 'As contas passam do salário. Mês difícil? Una pouco.';
     } else if (contas.length === 0) {
-        dica = 'Adicione as suas contas para a previsão ficar mais certa.';
-    } else if (proxima) {
-        dica = proxima.nome + ' termina em ' + nomeCompleto(paraNumero(proxima.ultimo)) + '. Depois, são mais '
-            + emReais.format(proxima.valor) + ' por mês que você pode unir.';
+        dica = 'Toque no + e adicione as suas contas.';
     }
 
     document.querySelector('#titulo-proximo').textContent = 'Como fica ' + NOMES_DOS_MESES[(mesAtual() + 1) % 12] + '?';
     document.querySelector('#guardar-proximo').textContent = emReais.format(Math.max(0, sobra));
-    document.querySelector('#origem-proximo').textContent = ultimoMes
-        ? 'Ainda sem as outras compras do cartão.'
+    document.querySelector('#origem-proximo').textContent = ultimo
+        ? 'Do salário de ' + emReais.format(salario) + ', antes das novas compras no cartão.'
         : 'Vinte reais também unem.';
-    document.querySelector('#salario-proximo').textContent = emReais.format(salario);
     document.querySelector('#mercado-proximo').textContent = emReais.format(mercado);
+    document.querySelector('#resumo-contas').textContent = emReais.format(certo);
     document.querySelector('#dica-proximo').textContent = dica;
+    document.querySelector('#fim-da-parcela').textContent = proxima
+        ? proxima.nome + ' termina em ' + nomeCompleto(paraNumero(proxima.ultimo)) + '. Depois, são mais '
+            + emReais.format(proxima.valor) + ' por mês que você pode unir.'
+        : '';
     mostrarContas(contas);
-    mostrarTeto(salario, mercado, contas);
+    mostrarTeto(previsao);
     mostrarSugestoes();
+    mostrarQuadros(previsao);
 }
+
+/* Início: dois quadros, um leva ao Próximo mês e o outro ao Histórico */
+function mostrarQuadros(previsao) {
+    const { ultimo } = previsao;
+    const meses = lerMeses();
+    const proximo = NOMES_DOS_MESES[(mesAtual() + 1) % 12];
+    const livre = calcularLivre(previsao);
+    let teto = ['Ainda pode gastar', emReais.format(livre), 'no teto de ' + proximo];
+
+    document.querySelector('#quadros-inicio').hidden = !ultimo;
+    document.querySelector('#comecar').hidden = Boolean(ultimo);
+
+    if (!ultimo) {
+        return;
+    }
+
+    if (lerAlvo() <= 0) {
+        teto = ['Teto de gastos', 'Definir', 'para ' + proximo];
+    } else if (livre < 0) {
+        teto = ['Teto de gastos', 'Não cabe', 'ajuste ' + proximo];
+    }
+
+    const numero = paraNumero(ultimo);
+    const antes = meses[paraNome(numero - 1)];
+    const nota = antes
+        ? compararValor(meses[ultimo].guardado, antes.guardado, NOMES_DOS_MESES[(numero + 11) % 12])
+        : 'o primeiro da linha';
+
+    escreverQuadro('teto', teto);
+    escreverQuadro('mes', ['Guardado em ' + NOMES_DOS_MESES[numero % 12].slice(0, 3), emReais.format(meses[ultimo].guardado), nota]);
+}
+
+function escreverQuadro(qual, [nome, valor, nota]) {
+    document.querySelector('#nome-quadro-' + qual).textContent = nome;
+    document.querySelector('#valor-quadro-' + qual).textContent = valor;
+    document.querySelector('#nota-quadro-' + qual).textContent = nota;
+}
+
+document.querySelector('#comecar').addEventListener('click', () => abrirTela('atualizar'));
+document.querySelector('#quadro-mes').addEventListener('click', () => abrirTela('historico'));
+document.querySelector('#quadro-teto').addEventListener('click', () => {
+    document.querySelector('#cartao-teto').open = true;
+    abrirTela('proximo');
+});
+
+/* Botão +: abre a janela de nova conta */
+const janelaConta = document.querySelector('#janela-conta');
+
+document.querySelector('#abrir-conta').addEventListener('click', () => {
+    formConta.reset();
+    avisoConta.textContent = '';
+    janelaConta.showModal();
+});
+
+document.querySelector('#cancelar-conta').addEventListener('click', () => fecharJanela(janelaConta));
 
 formConta.addEventListener('submit', evento => {
     evento.preventDefault();
@@ -583,8 +647,8 @@ formConta.addEventListener('submit', evento => {
 
     const ultimo = parcelas > 0 ? paraNome(mesAtual() + parcelas) : null;
     salvarContas([...lerContas(), { nome, valor, ultimo }]);
-    formConta.reset();
-    avisoConta.textContent = nome + ' entrou na lista.';
+    fecharJanela(janelaConta);
+    document.querySelector('#cartao-contas').open = true;
     mostrarProximo();
 });
 
@@ -654,19 +718,26 @@ function criarLinhaDoMes(meses, numero, maior, ordem) {
 function mostrarMeses(meses, periodo) {
     const lista = document.querySelector('#lista-meses');
     const maior = Math.max(...periodo.map(numero => guardadoEm(meses, numero)));
+    const antigos = criar('details', 'mais-meses', '');
     let anoAnterior = null;
     lista.replaceChildren();
+    antigos.append(criar('summary', '', 'Ver meses anteriores'));
 
     [...periodo].reverse().forEach((numero, ordem) => {
         const ano = Math.floor(numero / 12);
+        const destino = ordem < 6 ? lista : antigos; /* seis à vista, o resto recolhido */
 
         if (ano !== anoAnterior) {
-            lista.append(criar('h3', 'ano', ano));
+            destino.append(criar('h3', 'ano', ano));
             anoAnterior = ano;
         }
 
-        lista.append(criarLinhaDoMes(meses, numero, maior, ordem));
+        destino.append(criarLinhaDoMes(meses, numero, maior, ordem));
     });
+
+    if (periodo.length > 6) {
+        lista.append(antigos);
+    }
 
     if (periodo.length === 0) {
         lista.append(criar('p', '', 'Os meses que você unir aparecem aqui.'));
@@ -703,6 +774,8 @@ function mostrarHistorico() {
     document.querySelector('#maior-sequencia').textContent = contarMeses(sequencia);
     document.querySelector('#meses-guardando').textContent = guardando + ' de ' + periodo.length;
     document.querySelector('#lista-conquistas').replaceChildren();
+    document.querySelector('#resumo-conquistas').textContent = MARCOS_SEQUENCIA.filter(marco => marco <= sequencia).length
+        + MARCOS_VALOR.filter(marco => marco <= total).length + ' de ' + (MARCOS_SEQUENCIA.length + MARCOS_VALOR.length);
 
     mostrarMeses(meses, periodo);
     mostrarCategorias();
@@ -717,12 +790,8 @@ function mostrarHistorico() {
 /* Categorias da fatura, comparadas com o mês anterior */
 const mesCategorias = document.querySelector('#mes-categorias');
 
-function compararCategoria(valor, antes, mesAnterior) {
-    const diferenca = Math.round((valor - (antes || 0)) * 100) / 100;
-
-    if (!antes) {
-        return 'não teve em ' + mesAnterior;
-    }
+function compararValor(valor, antes, mesAnterior) {
+    const diferenca = Math.round((valor - antes) * 100) / 100;
 
     if (diferenca === 0) {
         return 'igual a ' + mesAnterior;
@@ -769,9 +838,10 @@ function mostrarCategorias() {
         .filter(([, valor]) => valor > 0)
         .sort((a, b) => b[1] - a[1]);
 
+    document.querySelector('#resumo-categorias').textContent = emReais.format(meses[escolhido].fatura);
     document.querySelector('#lista-categorias').replaceChildren(...lista.map(([nome, valor]) => criarCategoria(
         nome, valor, lista[0][1],
-        antes ? compararCategoria(valor, antes[nome], NOMES_DOS_MESES[(numero - 1) % 12]) : ''
+        antes ? compararValor(valor, antes[nome] || 0, NOMES_DOS_MESES[(numero + 11) % 12]) : ''
     )));
 }
 
@@ -821,6 +891,7 @@ function mostrarRetiradas() {
     });
 
     document.querySelector('#cartao-retiradas').hidden = itens.length === 0;
+    document.querySelector('#resumo-retiradas').textContent = emReais.format(somarContas(retiradas));
     document.querySelector('#lista-retiradas').replaceChildren(...itens.reverse());
 }
 

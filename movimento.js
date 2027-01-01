@@ -92,3 +92,26 @@ document.addEventListener('touchend', evento => {
 
 /* Só na abertura do app o logo é escrito */
 setTimeout(() => document.body.classList.remove('abrindo'), 1800);
+
+/* Ícones que se expandem: o primeiro toque mostra o nome, o segundo faz a ação */
+const acoes = document.querySelectorAll('.acao');
+
+function expandirAcao(escolhida) {
+    acoes.forEach(acao => {
+        acao.classList.toggle('aberta', acao === escolhida);
+        acao.setAttribute('aria-expanded', acao === escolhida);
+    });
+}
+
+acoes.forEach(acao => {
+    acao.addEventListener('click', evento => {
+        if (!acao.classList.contains('aberta')) {
+            /* Segura o toque aqui, para a ação só acontecer no próximo */
+            evento.stopImmediatePropagation();
+            expandirAcao(acao);
+        }
+    });
+});
+
+/* Tocar em qualquer outro lugar recolhe o nome */
+document.addEventListener('click', () => expandirAcao(null));
