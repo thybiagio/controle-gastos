@@ -259,6 +259,11 @@ label.cartao-guardado {
 }
 
 /* 12. Escolha do mês */
+.linha-mes {
+  margin-top: 0;
+  padding-top: 0;
+}
+
 .campo-mes {
   flex: 1;
   min-width: 0;

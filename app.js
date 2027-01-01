@@ -37,7 +37,8 @@ const livrePrevia = document.querySelector('#livre-previa');
 const emReais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
 function lerValor(texto) {
-    const limpo = texto.replace(/\.(?=\d{3})/g, '').replace(',', '.');
+    /* Tira "R$", espaços e letras antes de ler o número */
+    const limpo = texto.replace(/[^\d.,-]/g, '').replace(/\.(?=\d{3})/g, '').replace(',', '.');
     return Number(limpo) || 0;
 }
 
@@ -206,12 +207,15 @@ voltarAoMesAtual();
 const botaoApagar = document.querySelector('#apagar-mes');
 
 function escreverValor(numero) {
-    if (!numero) {
+    if (numero === undefined) {
         return '';
     }
 
     return numero.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
+
+/* Rascunho: valores digitados num mês que ainda não foi salvo */
+let temRascunho = false;
 
 function preencherFormulario() {
     const salvo = lerMeses()[mesEscolhido.value];
@@ -221,11 +225,27 @@ function preencherFormulario() {
         campo.value = escreverValor(mes[campo.name]);
     }
 
+    temRascunho = false;
     botaoApagar.hidden = !salvo;
     formMes.dispatchEvent(new Event('input'));
 }
 
-mesEscolhido.addEventListener('change', preencherFormulario);
+formMes.addEventListener('input', evento => {
+    const digitouValor = evento.target.matches('input[name]');
+
+    if (digitouValor && botaoApagar.hidden) {
+        temRascunho = true;
+    }
+});
+
+/* Trocar para um mês ainda vazio mantém o que já foi digitado */
+mesEscolhido.addEventListener('change', () => {
+    const jaSalvo = lerMeses()[mesEscolhido.value];
+
+    if (jaSalvo || !temRascunho) {
+        preencherFormulario();
+    }
+});
 
 
 /* Backup: um arquivo com todos os meses e contas */
