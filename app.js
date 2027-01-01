@@ -27,13 +27,16 @@ const formMes = document.querySelector('#form-mes');
 
 formMes.addEventListener('submit', evento => {
     evento.preventDefault();
-    salvarMes(mesEscolhido.value, lerFormulario());
+    const mes = lerFormulario();
+    mes.guardado = calcularGuardado(mes);
+    salvarMes(mesEscolhido.value, mes);
     voltarAoMesAtual();
     atualizarTelas();
     abrirTela('inicio');
 });
 
-const livrePrevia = document.querySelector('#livre-previa');
+const guardadoPrevia = document.querySelector('#guardado-previa');
+const avisoGuardado = document.querySelector('#aviso-guardado');
 const emReais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
 function lerValor(texto) {
@@ -52,13 +55,23 @@ function lerFormulario() {
     return mes;
 }
 
-function calcularLivre(mes) {
-    return mes.salario - mes.guardado - mes.fixos - mes.fatura - mes.mercado - mes.outros;
+/* O que sobra do salário, arredondado nos centavos */
+function calcularSobra(mes) {
+    const sobra = mes.salario - mes.fixos - mes.fatura - mes.mercado;
+    return Math.round(sobra * 100) / 100;
+}
+
+/* A sobra inteira vai para a poupança. Se faltou dinheiro, o guardado é zero */
+function calcularGuardado(mes) {
+    return Math.max(0, calcularSobra(mes));
 }
 
 formMes.addEventListener('input', () => {
-    const livre = calcularLivre(lerFormulario());
-    livrePrevia.textContent = emReais.format(livre);
+    const mes = lerFormulario();
+    const sobra = calcularSobra(mes);
+
+    guardadoPrevia.textContent = emReais.format(calcularGuardado(mes));
+    avisoGuardado.textContent = sobra < 0 ? 'Passou ' + emReais.format(-sobra) + ' do salário.' : '';
 });
 
 /* Curva da Una: cada mês guardado é meia volta */
@@ -168,7 +181,6 @@ function mostrarCurva(meses) {
 const CHAVE = 'una-meses';
 const mesEscolhido = document.querySelector('#mes-escolhido');
 const totalGuardado = document.querySelector('#total-guardado');
-const valorLivre = document.querySelector('#valor-livre');
 
 function lerMeses() {
     return JSON.parse(localStorage.getItem(CHAVE)) || {};
@@ -182,17 +194,13 @@ function salvarMes(nome, mes) {
 
 function mostrarInicio() {
     const meses = lerMeses();
-    const nomes = Object.keys(meses).sort();
     let total = 0;
 
-    for (const nome of nomes) {
+    for (const nome of Object.keys(meses)) {
         total += meses[nome].guardado;
     }
 
-    const ultimo = meses[nomes[nomes.length - 1]];
-
     totalGuardado.textContent = emReais.format(total);
-    valorLivre.textContent = emReais.format(ultimo ? calcularLivre(ultimo) : 0);
     mostrarCurva(meses);
 }
 
@@ -228,6 +236,11 @@ function preencherFormulario() {
     temRascunho = false;
     botaoApagar.hidden = !salvo;
     formMes.dispatchEvent(new Event('input'));
+
+    /* Meses salvos antes desta conta podem ter outro valor guardado */
+    if (salvo && salvo.guardado !== calcularGuardado(lerFormulario())) {
+        avisoGuardado.textContent = 'Está salvo com ' + emReais.format(salvo.guardado) + '. Unir de novo troca por este valor.';
+    }
 }
 
 formMes.addEventListener('input', evento => {
@@ -294,7 +307,7 @@ function backupValido(dados) {
     }
 
     return Object.entries(dados.meses).every(([nome, mes]) => {
-        const campos = ['guardado', 'salario', 'fixos', 'fatura', 'mercado', 'outros'];
+        const campos = ['guardado', 'salario', 'fixos', 'fatura', 'mercado'];
         return FORMATO_DO_MES.test(nome) && mes && campos.every(campo => Number.isFinite(mes[campo]));
     });
 }
@@ -413,30 +426,31 @@ function mostrarProximo() {
     const contas = lerContas();
     const nomes = Object.keys(meses).sort();
     const ultimoMes = meses[nomes[nomes.length - 1]];
-    const nomeGuardado = nomes.filter(nome => meses[nome].guardado > 0).pop();
     const salario = ultimoMes ? ultimoMes.salario : 0;
-    const guardar = nomeGuardado ? meses[nomeGuardado].guardado : 0;
+    const mercado = ultimoMes ? ultimoMes.mercado : 0;
     const somaContas = contas.reduce((soma, conta) => soma + conta.valor, 0);
-    const sobra = salario - guardar - somaContas;
+    const sobra = salario - mercado - somaContas;
     const proxima = contas.filter(conta => conta.ultimo).sort((a, b) => a.ultimo.localeCompare(b.ultimo))[0];
     let dica = '';
 
     if (!ultimoMes) {
-        dica = 'Una o seu primeiro mês para ver quanto sobra.';
+        dica = 'Una o seu primeiro mês para ver a previsão.';
     } else if (sobra < 0) {
         dica = 'As contas passam do salário. Mês difícil? Una pouco.';
+    } else if (contas.length === 0) {
+        dica = 'Adicione as suas contas para a previsão ficar mais certa.';
     } else if (proxima) {
         dica = proxima.nome + ' termina em ' + nomeCompleto(paraNumero(proxima.ultimo)) + '. Depois, são mais '
             + emReais.format(proxima.valor) + ' por mês que você pode unir.';
     }
 
     document.querySelector('#titulo-proximo').textContent = 'Como fica ' + NOMES_DOS_MESES[(mesAtual() + 1) % 12] + '?';
-    document.querySelector('#guardar-proximo').textContent = emReais.format(guardar);
-    document.querySelector('#origem-proximo').textContent = nomeGuardado
-        ? 'O mesmo que em ' + NOMES_DOS_MESES[paraNumero(nomeGuardado) % 12] + '.'
+    document.querySelector('#guardar-proximo').textContent = emReais.format(Math.max(0, sobra));
+    document.querySelector('#origem-proximo').textContent = ultimoMes
+        ? 'Ainda sem as outras compras do cartão.'
         : 'Vinte reais também unem.';
     document.querySelector('#salario-proximo').textContent = emReais.format(salario);
-    document.querySelector('#sobra-proximo').textContent = ultimoMes ? emReais.format(sobra) : '–';
+    document.querySelector('#mercado-proximo').textContent = emReais.format(mercado);
     document.querySelector('#dica-proximo').textContent = dica;
     mostrarContas(contas);
 }

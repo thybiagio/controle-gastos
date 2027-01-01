@@ -72,15 +72,6 @@ h1 {
   padding: 14px 0;
 }
 
-.valor-mes {
-  padding: 6px 12px;
-  border-radius: var(--raio-campo);
-  font-size: 18px;
-  font-weight: 600;
-  white-space: nowrap;
-  background: var(--ceu);
-}
-
 /* 7. Barra de abas */
 .abas {
   --lado: max(8px, calc((100% - 480px) / 2));
@@ -194,26 +185,15 @@ h1 {
 }
 
 /* 11. Formulário do mês */
-label.cartao-guardado {
-  display: block;
+.lista + .cartao-guardado {
+  margin-top: 12px;
 }
 
-.campo-grande,
 .campo {
   border: 0;
   font: inherit;
   font-weight: 600;
   color: var(--vinho);
-}
-
-.campo-grande {
-  width: 100%;
-  font-size: 48px;
-  letter-spacing: -2px;
-  background: transparent;
-}
-
-.campo {
   width: 124px;
   padding: 12px 14px;
   border-radius: var(--raio-campo);
@@ -222,7 +202,6 @@ label.cartao-guardado {
   background: var(--ceu);
 }
 
-.campo-grande::placeholder,
 .campo::placeholder {
   color: var(--vinho);
   opacity: 0.65;
@@ -347,6 +326,10 @@ h2 {
 }
 
 /* 15. Próximo mês */
+.dica {
+  margin: 20px 0;
+}
+
 .contas,
 .conquistas {
   padding: 0;
