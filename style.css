@@ -478,3 +478,46 @@ small {
   border-width: 0 3px 3px 0;
   transform: rotate(45deg);
 }
+
+/* 17. Retirada da poupança */
+#lista-retiradas .linha:first-child {
+  border-top: 0;
+}
+
+.botao-texto {
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--vinho);
+  background: transparent;
+  cursor: pointer;
+}
+
+.janela {
+  width: calc(100% - 44px);
+  max-width: 436px;
+  margin: 18vh auto auto;
+  padding: 24px 22px;
+  border: 0;
+  border-radius: var(--raio-cartao);
+  color: var(--vinho);
+  background: var(--branco);
+}
+
+.janela[open] {
+  animation: entrar 0.3s ease-out;
+}
+
+.janela::backdrop {
+  background: rgba(59, 13, 28, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .janela[open] {
+    animation: none;
+  }
+}

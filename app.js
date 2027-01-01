@@ -193,15 +193,11 @@ function salvarMes(nome, mes) {
 }
 
 function mostrarInicio() {
-    const meses = lerMeses();
-    let total = 0;
-
-    for (const nome of Object.keys(meses)) {
-        total += meses[nome].guardado;
-    }
+    const total = calcularTotal();
 
     totalGuardado.textContent = emReais.format(total);
-    mostrarCurva(meses);
+    botaoRetirada.hidden = total <= 0;
+    mostrarCurva(lerMeses());
 }
 
 function voltarAoMesAtual() {
@@ -261,12 +257,12 @@ mesEscolhido.addEventListener('change', () => {
 });
 
 
-/* Backup: um arquivo com todos os meses e contas */
+/* Backup: um arquivo com todos os meses, contas e retiradas */
 const arquivoBackup = document.querySelector('#arquivo-backup');
 const avisoBackup = document.querySelector('#aviso-backup');
 
 async function fazerBackup() {
-    const texto = JSON.stringify({ app: 'una', meses: lerMeses(), contas: lerContas() }, null, 2);
+    const texto = JSON.stringify({ app: 'una', meses: lerMeses(), contas: lerContas(), retiradas: lerRetiradas() }, null, 2);
     const dia = new Date().toLocaleDateString('pt-BR').replaceAll('/', '-');
     const arquivo = new File([texto], 'backup-una-' + dia + '.json', { type: 'application/json' });
 
@@ -296,13 +292,22 @@ function contaValida(conta) {
         && (conta.ultimo === null || FORMATO_DO_MES.test(conta.ultimo));
 }
 
+function retiradaValida(retirada) {
+    return retirada && retirada.valor > 0 && Number.isFinite(retirada.valor)
+        && /^20\d{2}-(0[1-9]|1[0-2])-\d{2}$/.test(retirada.data);
+}
+
+/* Backups antigos não têm contas nem retiradas */
+function listaValida(lista, itemValido) {
+    return !lista || (Array.isArray(lista) && lista.every(itemValido));
+}
+
 function backupValido(dados) {
     if (!dados || dados.app !== 'una' || !dados.meses) {
         return false;
     }
 
-    /* Backups antigos não têm contas */
-    if (dados.contas && !(Array.isArray(dados.contas) && dados.contas.every(contaValida))) {
+    if (!listaValida(dados.contas, contaValida) || !listaValida(dados.retiradas, retiradaValida)) {
         return false;
     }
 
@@ -345,6 +350,10 @@ async function restaurarBackup() {
 
     if (dados.contas) {
         salvarContas(dados.contas);
+    }
+
+    if (dados.retiradas) {
+        salvarRetiradas(dados.retiradas);
     }
 
     voltarAoMesAtual();
@@ -397,28 +406,38 @@ function explicarPrazo(conta) {
     return faltam === 1 ? 'última parcela' : 'faltam ' + faltam + ', até ' + nomeCurto(ultimo);
 }
 
-function mostrarContas(contas) {
-    const lista = document.querySelector('#lista-contas');
-    lista.replaceChildren();
+/* Linha com nome, detalhe, valor e um × para apagar */
+function criarItem(nome, detalhe, valor, pergunta, apagar) {
+    const item = criar('li', 'linha', '');
+    const texto = criar('span', 'conta-nome', nome);
+    const botao = criar('button', 'tirar', '×');
 
-    contas.forEach((conta, posicao) => {
-        const item = criar('li', 'linha', '');
-        const nome = criar('span', 'conta-nome', conta.nome);
-        const tirar = criar('button', 'tirar', '×');
+    if (detalhe) {
+        texto.append(criar('small', '', detalhe));
+    }
 
-        nome.append(criar('small', '', explicarPrazo(conta)));
-        tirar.type = 'button';
-        tirar.setAttribute('aria-label', 'Tirar ' + conta.nome);
-        tirar.addEventListener('click', () => {
-            if (confirm('Tirar ' + conta.nome + ' da lista?')) {
-                salvarContas(contas.filter((_, i) => i !== posicao));
-                mostrarProximo();
-            }
-        });
-
-        item.append(nome, criar('strong', 'conta-valor', emReais.format(conta.valor)), tirar);
-        lista.append(item);
+    botao.type = 'button';
+    botao.setAttribute('aria-label', 'Apagar ' + nome);
+    botao.addEventListener('click', () => {
+        if (confirm(pergunta)) {
+            apagar();
+        }
     });
+
+    item.append(texto, criar('strong', 'conta-valor', emReais.format(valor)), botao);
+    return item;
+}
+
+function mostrarContas(contas) {
+    const itens = contas.map(conta => criarItem(
+        conta.nome, explicarPrazo(conta), conta.valor, 'Apagar ' + conta.nome + ' da lista?',
+        () => {
+            salvarContas(contas.filter(outra => outra !== conta));
+            mostrarProximo();
+        }
+    ));
+
+    document.querySelector('#lista-contas').replaceChildren(...itens);
 }
 
 function mostrarProximo() {
@@ -594,9 +613,85 @@ function mostrarHistorico() {
         marco => marco === 1 ? 'Primeiro mês guardado' : marco + ' meses seguidos',
         falta => (falta === 1 ? 'Falta ' : 'Faltam ') + contarMeses(falta));
     mostrarMarcos(MARCOS_VALOR, total,
-        marco => emReais.format(marco) + ' guardados',
+        marco => emReais.format(marco) + ' ao todo',
         falta => 'Faltam ' + emReais.format(falta));
 }
+
+/* Retiradas: diminuem o total, mas não mexem nos meses nem na curva */
+const CHAVE_RETIRADAS = 'una-retiradas';
+const botaoRetirada = document.querySelector('#abrir-retirada');
+const janelaRetirada = document.querySelector('#janela-retirada');
+const formRetirada = document.querySelector('#form-retirada');
+const avisoRetirada = document.querySelector('#aviso-retirada');
+
+function lerRetiradas() {
+    return JSON.parse(localStorage.getItem(CHAVE_RETIRADAS)) || [];
+}
+
+function salvarRetiradas(retiradas) {
+    localStorage.setItem(CHAVE_RETIRADAS, JSON.stringify(retiradas));
+}
+
+/* Tudo que entrou menos tudo que saiu */
+function calcularTotal() {
+    const entrou = Object.values(lerMeses()).reduce((soma, mes) => soma + mes.guardado, 0);
+    const saiu = lerRetiradas().reduce((soma, retirada) => soma + retirada.valor, 0);
+    return Math.round((entrou - saiu) * 100) / 100;
+}
+
+/* Diz quanto vai sobrar enquanto a pessoa digita */
+function explicarRetirada() {
+    const resta = calcularTotal() - lerValor(formRetirada.elements.valor.value);
+
+    avisoRetirada.textContent = resta < 0
+        ? 'Você tem ' + emReais.format(calcularTotal()) + ' guardado.'
+        : 'Ficam ' + emReais.format(resta) + ' na poupança.';
+}
+
+function mostrarRetiradas() {
+    const retiradas = lerRetiradas();
+    const itens = retiradas.map(retirada => {
+        const dia = Number(retirada.data.slice(8));
+        const data = dia + '/' + nomeCurto(paraNumero(retirada.data.slice(0, 7)));
+
+        return criarItem(data, '', retirada.valor, 'Apagar esta retirada? O valor volta para o total.', () => {
+            salvarRetiradas(retiradas.filter(outra => outra !== retirada));
+            atualizarTelas();
+        });
+    });
+
+    document.querySelector('#cartao-retiradas').hidden = itens.length === 0;
+    document.querySelector('#lista-retiradas').replaceChildren(...itens.reverse());
+}
+
+botaoRetirada.addEventListener('click', () => {
+    formRetirada.reset();
+    explicarRetirada();
+    janelaRetirada.showModal();
+});
+
+formRetirada.addEventListener('input', explicarRetirada);
+document.querySelector('#cancelar-retirada').addEventListener('click', () => janelaRetirada.close());
+
+formRetirada.addEventListener('submit', evento => {
+    evento.preventDefault();
+    const valor = lerValor(formRetirada.elements.valor.value);
+
+    if (valor <= 0) {
+        avisoRetirada.textContent = 'Escreva um valor maior que zero.';
+        return;
+    }
+
+    if (valor > calcularTotal()) {
+        explicarRetirada();
+        return;
+    }
+
+    const dia = String(new Date().getDate()).padStart(2, '0');
+    salvarRetiradas([...lerRetiradas(), { valor, data: paraNome(mesAtual()) + '-' + dia }]);
+    janelaRetirada.close();
+    atualizarTelas();
+});
 
 /* Abre um mês do histórico na tela Atualizar */
 function abrirMes(nome) {
@@ -626,6 +721,7 @@ function atualizarTelas() {
     preencherFormulario();
     mostrarProximo();
     mostrarHistorico();
+    mostrarRetiradas();
 }
 
 atualizarTelas();

@@ -11,8 +11,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap">
-    <link rel="stylesheet" href="style.css?v=3">
-    <script src="app.js?v=3" defer></script>
+    <link rel="stylesheet" href="style.css?v=4">
+    <script src="app.js?v=4" defer></script>
 </head>
 <body>
 
@@ -21,12 +21,13 @@
         <h1><img class="logo" src="marca/una-logo.svg" alt="Una" width="84" height="30"></h1>
 
         <div class="cartao-guardado">
-            <p>Você guardou</p>
+            <p>Você tem guardado</p>
             <p id="total-guardado" class="valor-grande">R$ 0,00</p>
             <svg id="curva" class="curva" viewBox="0 0 308 94" aria-hidden="true"></svg>
         </div>
 
         <p id="frase" class="frase"></p>
+        <button type="button" class="botao-texto" id="abrir-retirada">Tirar da poupança</button>
     </section>
 
     <section id="atualizar" class="tela">
@@ -131,9 +132,14 @@
             <ul id="lista-conquistas" class="conquistas"></ul>
         </div>
 
+        <div class="lista cartao-lista" id="cartao-retiradas" hidden>
+            <h2>Retiradas</h2>
+            <ul id="lista-retiradas" class="contas"></ul>
+        </div>
+
         <div class="lista backup">
             <h2>Backup</h2>
-            <p>Um arquivo com todos os seus meses e contas. Guarde num lugar seguro.</p>
+            <p>Um arquivo com todos os seus meses, contas e retiradas. Guarde num lugar seguro.</p>
             <button type="button" class="botao" id="fazer-backup">Fazer backup</button>
             <button type="button" class="botao botao-claro" id="restaurar-backup">Restaurar backup</button>
             <input type="file" id="arquivo-backup" accept=".json,application/json" hidden>
@@ -141,6 +147,18 @@
         </div>
     </section>
 </main>
+
+<dialog id="janela-retirada" class="janela" aria-labelledby="titulo-retirada">
+    <form id="form-retirada">
+        <h2 id="titulo-retirada">Tirar da poupança</h2>
+        <label class="linha">Valor
+            <input class="campo" name="valor" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+        </label>
+        <p id="aviso-retirada" role="status"></p>
+        <button type="submit" class="botao">Tirar</button>
+        <button type="button" class="botao botao-claro" id="cancelar-retirada">Cancelar</button>
+    </form>
+</dialog>
 
 <nav class="abas" aria-label="Telas">
     <button type="button" class="aba ativa" data-tela="inicio">
