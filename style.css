@@ -340,3 +340,153 @@ h2 {
     animation: none;
   }
 }
+
+/* 15. Próximo mês */
+.contas,
+.conquistas {
+  padding: 0;
+  list-style: none;
+}
+
+.contas .linha {
+  border-top: 1.5px solid var(--linha);
+}
+
+.conta-nome {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.conta-valor {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tirar {
+  width: 44px;
+  height: 44px;
+  margin-right: -14px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 24px;
+  color: var(--vinho);
+  background: transparent;
+  cursor: pointer;
+}
+
+.campo-texto {
+  flex: 1;
+  min-width: 0;
+  max-width: 190px;
+  text-align: left;
+}
+
+.cartao-lista {
+  padding: 22px;
+}
+
+.cartao-lista .botao {
+  margin-top: 10px;
+}
+
+#aviso-conta:not(:empty) {
+  margin-top: 16px;
+}
+
+/* 16. Histórico */
+.ano {
+  margin: 16px 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.mes-linha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  color: var(--vinho);
+  background: transparent;
+  cursor: pointer;
+}
+
+.mes-linha > :first-child {
+  width: 36px;
+}
+
+.trilho {
+  flex: 1;
+  min-width: 0;
+}
+
+.barra {
+  display: block;
+  min-width: 4px;
+  height: 14px;
+  border-radius: 0 4px 4px 0;
+  background: var(--vinho);
+}
+
+.barra.vazia {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+
+.mes-valor {
+  min-width: 104px;
+  font-size: 15px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.marco {
+  position: relative;
+  padding: 12px 0 12px 48px;
+  font-weight: 600;
+}
+
+.marco + .marco {
+  border-top: 1.5px solid var(--linha);
+}
+
+.marco::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  left: 0;
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--linha);
+  border-radius: 999px;
+}
+
+.marco.feito::before {
+  border-color: var(--vinho);
+  background: var(--vinho);
+}
+
+.marco.feito::after {
+  content: "";
+  position: absolute;
+  top: 22px;
+  left: 12px;
+  width: 8px;
+  height: 14px;
+  border: solid var(--claro);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}

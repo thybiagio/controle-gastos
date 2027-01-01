@@ -45,7 +45,7 @@
 
             <div class="lista">
                 <label class="linha">Mês
-                    <input class="campo campo-mes" id="mes-escolhido" type="month" required>
+                    <input class="campo campo-mes" id="mes-escolhido" type="month" min="2000-01" max="2099-12" required>
                 </label>
                 <label class="linha">Salário
                     <input class="campo" name="salario" inputmode="decimal" autocomplete="off" placeholder="0,00">
@@ -70,18 +70,81 @@
             </div>
 
             <button type="submit" class="botao">Unir este mês</button>
+            <button type="button" class="botao botao-claro" id="apagar-mes" hidden>Apagar este mês</button>
         </form>
     </section>
 
     <section id="proximo" class="tela">
-        <h1>Próximo mês</h1>
+        <h1 id="titulo-proximo">Próximo mês</h1>
+
+        <div class="cartao-guardado">
+            <p>Separe para guardar</p>
+            <p id="guardar-proximo" class="valor-grande">R$ 0,00</p>
+            <p id="origem-proximo"></p>
+        </div>
+
+        <div class="lista">
+            <div class="linha">
+                <span>Salário</span>
+                <strong id="salario-proximo" class="conta-valor">R$ 0,00</strong>
+            </div>
+            <ul id="lista-contas" class="contas"></ul>
+        </div>
+
+        <div class="linha">
+            <span>Sobra no mês</span>
+            <strong id="sobra-proximo" class="valor-mes">–</strong>
+        </div>
+        <p id="dica-proximo"></p>
+
+        <form id="form-conta" class="lista cartao-lista">
+            <h2>Nova conta</h2>
+            <label class="linha">Nome
+                <input class="campo campo-texto" name="nome" maxlength="40" autocomplete="off" placeholder="Internet" required>
+            </label>
+            <label class="linha">Valor por mês
+                <input class="campo" name="valor" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+            </label>
+            <label class="linha">Parcelas que faltam
+                <input class="campo" name="parcelas" type="number" inputmode="numeric" min="1" max="420" placeholder="todo mês">
+            </label>
+            <button type="submit" class="botao">Adicionar</button>
+            <p id="aviso-conta" role="status"></p>
+        </form>
     </section>
 
     <section id="historico" class="tela">
         <h1>Histórico</h1>
+
+        <div class="cartao-guardado">
+            <p>Média guardada por mês</p>
+            <p id="media-guardada" class="valor-grande">R$ 0,00</p>
+        </div>
+
+        <div class="lista">
+            <div class="linha">
+                <span>Maior sequência</span>
+                <strong id="maior-sequencia" class="conta-valor">0 meses</strong>
+            </div>
+            <div class="linha">
+                <span>Meses guardando</span>
+                <strong id="meses-guardando" class="conta-valor">0 de 0</strong>
+            </div>
+        </div>
+
+        <div class="lista cartao-lista">
+            <h2>Guardado por mês</h2>
+            <div id="lista-meses"></div>
+        </div>
+
+        <div class="lista cartao-lista">
+            <h2>Conquistas</h2>
+            <ul id="lista-conquistas" class="conquistas"></ul>
+        </div>
+
         <div class="lista backup">
             <h2>Backup</h2>
-            <p>Um arquivo com todos os seus meses. Guarde num lugar seguro.</p>
+            <p>Um arquivo com todos os seus meses e contas. Guarde num lugar seguro.</p>
             <button type="button" class="botao" id="fazer-backup">Fazer backup</button>
             <button type="button" class="botao botao-claro" id="restaurar-backup">Restaurar backup</button>
             <input type="file" id="arquivo-backup" accept=".json,application/json" hidden>
