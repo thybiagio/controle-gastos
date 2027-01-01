@@ -11,11 +11,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap">
-    <link rel="stylesheet" href="style.css?v=11">
-    <script src="movimento.js?v=11" defer></script>
-    <script src="planos.js?v=11" defer></script>
-    <script src="fatura.js?v=11" defer></script>
-    <script src="app.js?v=11" defer></script>
+    <link rel="stylesheet" href="style.css?v=12">
+    <script src="movimento.js?v=12" defer></script>
+    <script src="contas.js?v=12" defer></script>
+    <script src="planos.js?v=12" defer></script>
+    <script src="fatura.js?v=12" defer></script>
+    <script src="app.js?v=12" defer></script>
 </head>
 <body class="abrindo">
 
@@ -97,9 +98,20 @@
                 <label class="linha">Salário
                     <input class="campo" name="salario" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
                 </label>
-                <label class="linha">Contas fixas
-                    <input class="campo" name="fixos" inputmode="decimal" autocomplete="off" placeholder="0,00">
-                </label>
+                <details class="dobra-fixas" id="dobra-fixas">
+                    <summary class="linha">Contas fixas
+                        <span class="campo resumo-campo"><span id="resumo-fixas">0,00</span><svg class="seta" viewBox="0 0 16 12" aria-hidden="true"><path d="M3 2V3.5A5 5 0 0 0 13 3.5V2"/></svg></span>
+                    </summary>
+                    <ul id="lista-fixas" class="contas"></ul>
+                    <button type="button" class="linha nova-linha" id="nova-fixa">
+                        <svg class="simbolo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5V27M5 16H27"/></svg>
+                        Nova conta fixa
+                    </button>
+                    <label class="linha">Total das contas
+                        <input class="campo" id="campo-fixos" name="fixos" inputmode="decimal" autocomplete="off" placeholder="0,00">
+                    </label>
+                    <button type="button" class="botao botao-claro" id="usar-soma" hidden></button>
+                </details>
                 <div class="linha">
                     <label for="campo-fatura">Fatura</label>
                     <button type="button" class="botao-fatura" id="ler-fatura" aria-label="Ler a fatura do PDF">
@@ -138,7 +150,7 @@
 
         <details class="lista dobra" id="cartao-sugestoes" hidden>
             <summary>
-                <h2>Parcelas da fatura</h2>
+                <h2>Parcelas encontradas</h2>
                 <span class="dobra-valor" id="valor-sugestoes"></span>
                 <svg class="seta" viewBox="0 0 16 12" aria-hidden="true"><path d="M3 2V3.5A5 5 0 0 0 13 3.5V2"/></svg>
             </summary>
@@ -165,7 +177,7 @@
                     <strong id="valor-teto" class="conta-valor"></strong>
                 </div>
                 <div class="linha">
-                    <span>Contas e mercado</span>
+                    <span>Já comprometido</span>
                     <span id="certo-teto" class="conta-valor"></span>
                 </div>
                 <div class="linha">
@@ -187,6 +199,15 @@
                 <strong id="mercado-proximo" class="conta-valor">R$ 0,00</strong>
             </div>
             <ul id="lista-contas" class="contas"></ul>
+        </details>
+
+        <details class="lista dobra" id="cartao-parcelas" hidden>
+            <summary>
+                <h2>Parcelas do cartão</h2>
+                <span class="dobra-valor" id="resumo-parcelas"></span>
+                <svg class="seta" viewBox="0 0 16 12" aria-hidden="true"><path d="M3 2V3.5A5 5 0 0 0 13 3.5V2"/></svg>
+            </summary>
+            <ul id="lista-parcelas" class="contas"></ul>
             <p id="fim-da-parcela"></p>
         </details>
 
@@ -267,6 +288,12 @@
 <dialog id="janela-conta" class="janela janela-mais" aria-labelledby="titulo-conta">
     <form id="form-conta">
         <h2 id="titulo-conta">Nova conta</h2>
+        <fieldset class="escolha">
+            <legend class="nome-aba">Tipo</legend>
+            <label><input type="radio" name="tipo" value="fixa" checked><span>Conta fixa</span></label>
+            <label><input type="radio" name="tipo" value="cartao"><span>Parcela do cartão</span></label>
+        </fieldset>
+        <p id="nota-tipo"></p>
         <label class="linha">Nome
             <input class="campo campo-texto" name="nome" maxlength="40" autocomplete="off" placeholder="Internet" required>
         </label>
@@ -277,7 +304,7 @@
             <input class="campo" name="parcelas" type="number" inputmode="numeric" min="1" max="420" placeholder="todo mês">
         </label>
         <p id="aviso-conta" role="status"></p>
-        <button type="submit" class="botao">Adicionar</button>
+        <button type="submit" class="botao" id="salvar-conta">Adicionar</button>
         <button type="button" class="botao botao-claro" id="cancelar-conta">Cancelar</button>
     </form>
 </dialog>

@@ -119,7 +119,8 @@ formMes.addEventListener('input', () => {
         mostrarPrevia(valor);
     }, 400);
 
-    avisoGuardado.textContent = sobra < 0 ? 'Passou ' + emReais.format(-sobra) + ' do salário.' : '';
+    /* Antes de digitar o salário, ainda não dá para dizer que passou */
+    avisoGuardado.textContent = sobra < 0 && mes.salario > 0 ? 'Passou ' + emReais.format(-sobra) + ' do salário.' : '';
 });
 
 /* Curva da Una: cada mês guardado é meia volta */
@@ -297,6 +298,8 @@ function preencherFormulario() {
     categoriasDoMes = mes.categorias || null;
     avisoFatura.textContent = '';
     botaoApagar.hidden = !salvo;
+    fixosDigitado = false;
+    mostrarFixas();
     formMes.dispatchEvent(new Event('input'));
 
     /* Meses salvos antes desta conta podem ter outro valor guardado */
@@ -316,6 +319,12 @@ formMes.addEventListener('input', evento => {
     if (evento.target === campoFatura) {
         categoriasDoMes = null;
     }
+
+    if (evento.target === campoFixos) {
+        fixosDigitado = campoFixos.value !== '';
+    }
+
+    mostrarResumoFixas();
 });
 
 /* Trocar para um mês ainda vazio mantém o que já foi digitado */
@@ -325,6 +334,8 @@ mesEscolhido.addEventListener('change', () => {
 
     if (jaSalvo || !temRascunho) {
         preencherFormulario();
+    } else {
+        mostrarFixas();
     }
 });
 
@@ -362,7 +373,8 @@ const FORMATO_DO_MES = /^20\d{2}-(0[1-9]|1[0-2])$/;
 
 function contaValida(conta) {
     return conta && typeof conta.nome === 'string' && Number.isFinite(conta.valor)
-        && (conta.ultimo === null || FORMATO_DO_MES.test(conta.ultimo));
+        && (conta.ultimo === null || FORMATO_DO_MES.test(conta.ultimo))
+        && (conta.cartao === undefined || typeof conta.cartao === 'boolean');
 }
 
 function retiradaValida(retirada) {
@@ -459,21 +471,6 @@ document.querySelector('#fazer-backup').addEventListener('click', fazerBackup);
 document.querySelector('#restaurar-backup').addEventListener('click', () => arquivoBackup.click());
 arquivoBackup.addEventListener('change', restaurarBackup);
 
-/* Próximo mês: contas que já estão certas */
-const CHAVE_CONTAS = 'una-contas';
-const formConta = document.querySelector('#form-conta');
-const avisoConta = document.querySelector('#aviso-conta');
-
-/* Parcela que já terminou sai da lista. Conta sem "ultimo" é de todo mês */
-function lerContas() {
-    const contas = JSON.parse(localStorage.getItem(CHAVE_CONTAS)) || [];
-    return contas.filter(conta => !conta.ultimo || paraNumero(conta.ultimo) > mesAtual());
-}
-
-function salvarContas(contas) {
-    localStorage.setItem(CHAVE_CONTAS, JSON.stringify(contas));
-}
-
 /* Cria um elemento já com classe e texto */
 function criar(tag, classe, texto) {
     const elemento = document.createElement(tag);
@@ -490,24 +487,19 @@ function nomeCurto(numero) {
     return NOMES_DOS_MESES[numero % 12].slice(0, 3) + '/' + Math.floor(numero / 12);
 }
 
-function explicarPrazo(conta) {
-    if (!conta.ultimo) {
-        return 'todo mês';
-    }
-
-    const ultimo = paraNumero(conta.ultimo);
-    const faltam = ultimo - mesAtual();
-    return faltam === 1 ? 'última parcela' : 'faltam ' + faltam + ', até ' + nomeCurto(ultimo);
-}
-
-/* Linha com nome, detalhe, valor e um × para apagar */
-function criarItem(nome, detalhe, valor, pergunta, apagar) {
+/* Linha com nome, detalhe, valor e um × para apagar. Com "editar", o nome vira botão */
+function criarItem(nome, detalhe, valor, pergunta, apagar, editar) {
     const item = criar('li', 'linha', '');
-    const texto = criar('span', 'conta-nome', nome);
+    const texto = criar(editar ? 'button' : 'span', 'conta-nome', nome);
     const botao = criar('button', 'tirar', '×');
 
     if (detalhe) {
         texto.append(criar('small', '', detalhe));
+    }
+
+    if (editar) {
+        texto.type = 'button';
+        texto.addEventListener('click', editar);
     }
 
     botao.type = 'button';
@@ -522,23 +514,11 @@ function criarItem(nome, detalhe, valor, pergunta, apagar) {
     return item;
 }
 
-function mostrarContas(contas) {
-    const itens = contas.map(conta => criarItem(
-        conta.nome, explicarPrazo(conta), conta.valor, 'Apagar ' + conta.nome + ' da lista?',
-        () => {
-            salvarContas(contas.filter(outra => outra !== conta));
-            mostrarProximo();
-        }
-    ));
-
-    document.querySelector('#lista-contas').replaceChildren(...itens);
-}
-
-/* Junta o que já dá para saber do próximo mês, a partir do último mês unido */
+/* Próximo mês. Junta o que já dá para saber do próximo mês, a partir do último mês unido */
 function preverProximo() {
     const meses = lerMeses();
     const ultimo = Object.keys(meses).sort().pop();
-    const contas = lerContas();
+    const contas = lerContas().filter(conta => valeEm(conta, mesAtual() + 1));
     const salario = ultimo ? meses[ultimo].salario : 0;
     const mercado = ultimo ? meses[ultimo].mercado : 0;
 
@@ -549,7 +529,8 @@ function mostrarProximo() {
     const previsao = preverProximo();
     const { ultimo, contas, salario, mercado, certo } = previsao;
     const sobra = salario - certo;
-    const proxima = contas.filter(conta => conta.ultimo).sort((a, b) => a.ultimo.localeCompare(b.ultimo))[0];
+    const parcelas = contas.filter(ehDoCartao);
+    const proxima = parcelas.filter(conta => conta.ultimo).sort((a, b) => a.ultimo.localeCompare(b.ultimo))[0];
     let dica = '';
 
     if (!ultimo) {
@@ -566,13 +547,17 @@ function mostrarProximo() {
         ? 'Do salário de ' + emReais.format(salario) + ', antes das novas compras no cartão.'
         : 'Vinte reais também unem.';
     document.querySelector('#mercado-proximo').textContent = emReais.format(mercado);
-    document.querySelector('#resumo-contas').textContent = emReais.format(certo);
+    document.querySelector('#resumo-contas').textContent = emReais.format(certo - somarContas(parcelas));
+    document.querySelector('#resumo-parcelas').textContent = emReais.format(somarContas(parcelas));
+    document.querySelector('#cartao-parcelas').hidden = parcelas.length === 0;
     document.querySelector('#dica-proximo').textContent = dica;
     document.querySelector('#fim-da-parcela').textContent = proxima
         ? proxima.nome + ' termina em ' + nomeCompleto(paraNumero(proxima.ultimo)) + '. Depois, são mais '
             + emReais.format(proxima.valor) + ' por mês que você pode unir.'
         : '';
-    mostrarContas(contas);
+    listarContas('#lista-contas', conta => valeEm(conta, mesAtual() + 1) && !ehDoCartao(conta));
+    listarContas('#lista-parcelas', conta => valeEm(conta, mesAtual() + 1) && ehDoCartao(conta));
+    mostrarFixas();
     mostrarTeto(previsao);
     mostrarSugestoes();
     mostrarQuadros(previsao);
@@ -621,37 +606,6 @@ document.querySelector('#quadro-teto').addEventListener('click', () => {
     document.querySelector('#cartao-teto').open = true;
     abrirTela('proximo');
 });
-
-/* Botão +: abre a janela de nova conta */
-const janelaConta = document.querySelector('#janela-conta');
-
-document.querySelector('#abrir-conta').addEventListener('click', () => {
-    formConta.reset();
-    avisoConta.textContent = '';
-    janelaConta.showModal();
-});
-
-document.querySelector('#cancelar-conta').addEventListener('click', () => fecharJanela(janelaConta));
-
-formConta.addEventListener('submit', evento => {
-    evento.preventDefault();
-    const dados = new FormData(formConta);
-    const nome = dados.get('nome').trim();
-    const valor = lerValor(dados.get('valor'));
-    const parcelas = Number(dados.get('parcelas'));
-
-    if (!nome || valor <= 0) {
-        avisoConta.textContent = 'Escreva o nome e um valor maior que zero.';
-        return;
-    }
-
-    const ultimo = parcelas > 0 ? paraNome(mesAtual() + parcelas) : null;
-    salvarContas([...lerContas(), { nome, valor, ultimo }]);
-    fecharJanela(janelaConta);
-    document.querySelector('#cartao-contas').open = true;
-    mostrarProximo();
-});
-
 
 /* Histórico: todos os meses, a maior sequência e as conquistas */
 const MARCOS_SEQUENCIA = [1, 3, 6, 9, 12, 18, 24, 36, 48, 60];

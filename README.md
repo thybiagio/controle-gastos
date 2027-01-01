@@ -41,6 +41,7 @@ Cada mês guardado vira meia volta de uma linha. Meses seguidos formam um traço
 ## O que ela faz
 
 - **Une os meses:** calcula a poupança e desenha a sequência na curva.
+- **Soma as contas fixas:** você cadastra uma vez, e o total já vem pronto todo mês. As parcelas do cartão ficam separadas, porque já estão na fatura.
 - **Lê a fatura em PDF:** preenche o total, separa os gastos por categoria e sugere as parcelas que ainda faltam.
 - **Define um teto de gastos:** você diz quanto quer guardar, e ela mostra quanto ainda pode gastar, somando contas, mercado e cartão.
 - **Acompanha uma meta:** estima o mês de chegada pela média dos últimos seis meses.
@@ -90,6 +91,7 @@ Depois, abra `http://localhost:8000`. É preciso um servidor local porque a leit
 | `index.html` | As quatro telas e as janelas |
 | `style.css` | Cores, medidas e animações da marca |
 | `app.js` | Meses, contas, histórico e backup |
+| `contas.js` | Contas fixas e parcelas do cartão |
 | `planos.js` | Teto de gastos, meta e lembrete |
 | `fatura.js` | Leitura da fatura em PDF |
 | `movimento.js` | Transições, gestos e ícones que se expandem |

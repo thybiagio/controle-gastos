@@ -1069,3 +1069,117 @@ summary::-webkit-details-marker {
     font-size: 16px;
   }
 }
+
+/* 30. Contas fixas em Atualizar: o campo mostra a soma e se abre na lista */
+.linha + .dobra-fixas,
+.dobra-fixas + .linha {
+  border-top: 1.5px solid var(--linha);
+}
+
+.dobra-fixas summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.resumo-campo {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  min-width: 124px;
+  padding-right: 10px;
+}
+
+.resumo-campo .seta {
+  width: 14px;
+  height: 11px;
+}
+
+.dobra-fixas[open] .seta {
+  transform: rotate(180deg);
+}
+
+.dobra-fixas[open] > :not(summary) {
+  animation: entrar 0.3s ease-out;
+}
+
+.dobra-fixas .botao {
+  min-height: 48px;
+  margin: 4px 0 12px;
+  font-size: 16px;
+}
+
+.nova-linha {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-top: 1.5px solid var(--linha);
+  font: inherit;
+  font-weight: 600;
+  color: var(--vinho);
+  background: transparent;
+  cursor: pointer;
+}
+
+button.conta-nome {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  color: var(--vinho);
+  background: transparent;
+  cursor: pointer;
+}
+
+/* 31. Escolha entre conta fixa e parcela do cartão */
+.escolha {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0 8px;
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ceu);
+}
+
+.escolha label {
+  flex: 1 1 auto;
+  cursor: pointer;
+}
+
+.escolha input {
+  position: absolute;
+  opacity: 0;
+}
+
+.escolha span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.25s, color 0.25s;
+}
+
+.escolha input:checked + span {
+  color: var(--claro);
+  background: var(--vinho);
+}
+
+.escolha input:focus-visible + span {
+  outline: 3px solid var(--vinho);
+  outline-offset: 2px;
+}
+
+@media (max-width: 350px) {
+  .escolha span {
+    padding: 0 4px;
+    font-size: 13px;
+  }
+}

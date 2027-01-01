@@ -12,10 +12,6 @@ function salvarAlvo(valor) {
     localStorage.setItem(CHAVE_ALVO, JSON.stringify(valor));
 }
 
-function somarContas(contas) {
-    return contas.reduce((soma, conta) => soma + conta.valor, 0);
-}
-
 /* O teto é o salário menos o que se quer guardar. Contas, mercado e cartão cabem nele */
 function calcularLivre({ salario, certo }) {
     return Math.round((salario - certo - lerAlvo()) * 100) / 100;
