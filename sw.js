@@ -1,6 +1,6 @@
 /* Una sem internet: guarda no aparelho uma cópia completa de cada versão.
    A cada publicação, VERSAO muda junto com o "?v=" do index.html */
-const VERSAO = 7;
+const VERSAO = 8;
 const CAIXA = 'una-app-' + VERSAO;
 
 /* O leitor de PDF é grande e quase não muda: fica numa caixa separada */
@@ -12,6 +12,7 @@ const ARQUIVOS = [
     'style.css?v=' + VERSAO,
     'movimento.js?v=' + VERSAO,
     'app.js?v=' + VERSAO,
+    'planos.js?v=' + VERSAO,
     'fatura.js?v=' + VERSAO,
     'manifest.webmanifest',
     'marca/una-icone.svg',

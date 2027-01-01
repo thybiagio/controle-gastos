@@ -61,7 +61,13 @@ formMes.addEventListener('submit', evento => {
     const mes = lerFormulario();
 
     mes.guardado = calcularGuardado(mes);
+
+    if (categoriasDoMes) {
+        mes.categorias = categoriasDoMes;
+    }
+
     salvarMes(mesEscolhido.value, mes);
+    mesCategorias.value = ''; /* o gráfico volta para o mês mais novo */
     voltarAoMesAtual();
     atualizarTelas();
 
@@ -252,6 +258,7 @@ function mostrarInicio() {
     }, 900);
     botaoRetirada.hidden = total <= 0;
     mostrarCurva(lerMeses());
+    mostrarMeta();
 }
 
 function voltarAoMesAtual() {
@@ -275,6 +282,9 @@ function escreverValor(numero) {
 /* Rascunho: valores digitados num mês que ainda não foi salvo */
 let temRascunho = false;
 
+/* Categorias lidas do PDF da fatura que está no formulário */
+let categoriasDoMes = null;
+
 function preencherFormulario() {
     const salvo = lerMeses()[mesEscolhido.value];
     const mes = salvo || {};
@@ -284,7 +294,8 @@ function preencherFormulario() {
     }
 
     temRascunho = false;
-    document.querySelector('#aviso-fatura').textContent = '';
+    categoriasDoMes = mes.categorias || null;
+    avisoFatura.textContent = '';
     botaoApagar.hidden = !salvo;
     formMes.dispatchEvent(new Event('input'));
 
@@ -300,11 +311,17 @@ formMes.addEventListener('input', evento => {
     if (digitouValor && botaoApagar.hidden) {
         temRascunho = true;
     }
+
+    /* Com outro total, as categorias do PDF não valem mais */
+    if (evento.target === campoFatura) {
+        categoriasDoMes = null;
+    }
 });
 
 /* Trocar para um mês ainda vazio mantém o que já foi digitado */
 mesEscolhido.addEventListener('change', () => {
     const jaSalvo = lerMeses()[mesEscolhido.value];
+    avisoFatura.textContent = '';
 
     if (jaSalvo || !temRascunho) {
         preencherFormulario();
@@ -312,15 +329,16 @@ mesEscolhido.addEventListener('change', () => {
 });
 
 
-/* Backup: um arquivo com todos os meses, contas e retiradas */
+/* Backup: um arquivo com todos os dados do app */
 const arquivoBackup = document.querySelector('#arquivo-backup');
 const avisoBackup = document.querySelector('#aviso-backup');
 
 async function fazerBackup() {
-    const texto = JSON.stringify({ app: 'una', meses: lerMeses(), contas: lerContas(), retiradas: lerRetiradas() }, null, 2);
+    const texto = JSON.stringify({
+        app: 'una', meses: lerMeses(), contas: lerContas(), retiradas: lerRetiradas(), meta: lerMeta(), alvo: lerAlvo()
+    }, null, 2);
     const dia = new Date().toLocaleDateString('pt-BR').replaceAll('/', '-');
     const arquivo = new File([texto], 'backup-una-' + dia + '.json', { type: 'application/json' });
-
     const noCelular = window.matchMedia('(pointer: coarse)').matches;
 
     if (noCelular && navigator.canShare && navigator.canShare({ files: [arquivo] })) {
@@ -344,7 +362,8 @@ const FORMATO_DO_MES = /^20\d{2}-(0[1-9]|1[0-2])$/;
 
 function contaValida(conta) {
     return conta && typeof conta.nome === 'string' && Number.isFinite(conta.valor)
-        && (conta.ultimo === null || FORMATO_DO_MES.test(conta.ultimo));
+        && (conta.ultimo === null || FORMATO_DO_MES.test(conta.ultimo))
+        && (conta.cartao === undefined || typeof conta.cartao === 'boolean');
 }
 
 function retiradaValida(retirada) {
@@ -352,7 +371,15 @@ function retiradaValida(retirada) {
         && /^20\d{2}-(0[1-9]|1[0-2])-\d{2}$/.test(retirada.data);
 }
 
-/* Backups antigos não têm contas nem retiradas */
+function metaValida(meta) {
+    return !meta || (typeof meta.nome === 'string' && Number.isFinite(meta.valor) && meta.valor > 0);
+}
+
+function categoriasValidas(categorias) {
+    return !categorias || Object.values(categorias).every(Number.isFinite);
+}
+
+/* Backups antigos não têm contas, retiradas, meta nem alvo */
 function listaValida(lista, itemValido) {
     return !lista || (Array.isArray(lista) && lista.every(itemValido));
 }
@@ -366,9 +393,14 @@ function backupValido(dados) {
         return false;
     }
 
+    if (!metaValida(dados.meta) || (dados.alvo !== undefined && !(dados.alvo >= 0))) {
+        return false;
+    }
+
     return Object.entries(dados.meses).every(([nome, mes]) => {
         const campos = ['guardado', 'salario', 'fixos', 'fatura', 'mercado'];
-        return FORMATO_DO_MES.test(nome) && mes && campos.every(campo => Number.isFinite(mes[campo]));
+        return FORMATO_DO_MES.test(nome) && mes && campos.every(campo => Number.isFinite(mes[campo]))
+            && categoriasValidas(mes.categorias);
     });
 }
 
@@ -409,6 +441,14 @@ async function restaurarBackup() {
 
     if (dados.retiradas) {
         salvarRetiradas(dados.retiradas);
+    }
+
+    if (dados.meta !== undefined) {
+        salvarMeta(dados.meta);
+    }
+
+    if (dados.alvo !== undefined) {
+        salvarAlvo(dados.alvo);
     }
 
     voltarAoMesAtual();
@@ -452,13 +492,15 @@ function nomeCurto(numero) {
 }
 
 function explicarPrazo(conta) {
+    const onde = vemNoCartao(conta) ? ', no cartão' : '';
+
     if (!conta.ultimo) {
-        return 'todo mês';
+        return 'todo mês' + onde;
     }
 
     const ultimo = paraNumero(conta.ultimo);
     const faltam = ultimo - mesAtual();
-    return faltam === 1 ? 'última parcela' : 'faltam ' + faltam + ', até ' + nomeCurto(ultimo);
+    return (faltam === 1 ? 'última parcela' : 'faltam ' + faltam + ', até ' + nomeCurto(ultimo)) + onde;
 }
 
 /* Linha com nome, detalhe, valor e um × para apagar */
@@ -502,8 +544,7 @@ function mostrarProximo() {
     const ultimoMes = meses[nomes[nomes.length - 1]];
     const salario = ultimoMes ? ultimoMes.salario : 0;
     const mercado = ultimoMes ? ultimoMes.mercado : 0;
-    const somaContas = contas.reduce((soma, conta) => soma + conta.valor, 0);
-    const sobra = salario - mercado - somaContas;
+    const sobra = salario - mercado - somarContas(contas);
     const proxima = contas.filter(conta => conta.ultimo).sort((a, b) => a.ultimo.localeCompare(b.ultimo))[0];
     let dica = '';
 
@@ -527,6 +568,8 @@ function mostrarProximo() {
     document.querySelector('#mercado-proximo').textContent = emReais.format(mercado);
     document.querySelector('#dica-proximo').textContent = dica;
     mostrarContas(contas);
+    mostrarTeto(salario, mercado, contas);
+    mostrarSugestoes();
 }
 
 formConta.addEventListener('submit', evento => {
@@ -542,7 +585,7 @@ formConta.addEventListener('submit', evento => {
     }
 
     const ultimo = parcelas > 0 ? paraNome(mesAtual() + parcelas) : null;
-    salvarContas([...lerContas(), { nome, valor, ultimo }]);
+    salvarContas([...lerContas(), { nome, valor, ultimo, cartao: dados.has('cartao') }]);
     formConta.reset();
     avisoConta.textContent = nome + ' entrou na lista.';
     mostrarProximo();
@@ -665,6 +708,7 @@ function mostrarHistorico() {
     document.querySelector('#lista-conquistas').replaceChildren();
 
     mostrarMeses(meses, periodo);
+    mostrarCategorias();
     mostrarMarcos(MARCOS_SEQUENCIA, sequencia,
         marco => marco === 1 ? 'Primeiro mês guardado' : marco + ' meses seguidos',
         falta => (falta === 1 ? 'Falta ' : 'Faltam ') + contarMeses(falta));
@@ -672,6 +716,69 @@ function mostrarHistorico() {
         marco => emReais.format(marco) + ' ao todo',
         falta => 'Faltam ' + emReais.format(falta));
 }
+
+/* Categorias da fatura, comparadas com o mês anterior */
+const mesCategorias = document.querySelector('#mes-categorias');
+
+function compararCategoria(valor, antes, mesAnterior) {
+    const diferenca = Math.round((valor - (antes || 0)) * 100) / 100;
+
+    if (!antes) {
+        return 'não teve em ' + mesAnterior;
+    }
+
+    if (diferenca === 0) {
+        return 'igual a ' + mesAnterior;
+    }
+
+    return emReais.format(Math.abs(diferenca)) + (diferenca > 0 ? ' a mais' : ' a menos') + ' que em ' + mesAnterior;
+}
+
+function criarCategoria(nome, valor, maior, comparacao) {
+    const item = criar('li', 'categoria', '');
+    const linha = criar('div', 'linha', '');
+    const trilho = criar('div', 'trilho', '');
+    const barra = criar('span', 'barra', '');
+
+    barra.style.width = 100 * valor / maior + '%';
+    trilho.append(barra);
+    linha.append(criar('span', 'conta-nome', nome), criar('strong', 'conta-valor', emReais.format(valor)));
+    item.append(linha, trilho);
+
+    if (comparacao) {
+        item.append(criar('small', '', comparacao));
+    }
+
+    return item;
+}
+
+function mostrarCategorias() {
+    const meses = lerMeses();
+    const nomes = Object.keys(meses).filter(nome => meses[nome].categorias).sort().reverse();
+    const escolhido = nomes.includes(mesCategorias.value) ? mesCategorias.value : nomes[0];
+
+    document.querySelector('#cartao-categorias').hidden = nomes.length === 0;
+    mesCategorias.replaceChildren(...nomes.map(nome => new Option(nomeCompleto(paraNumero(nome)), nome)));
+
+    if (!escolhido) {
+        return;
+    }
+
+    mesCategorias.value = escolhido;
+    const numero = paraNumero(escolhido);
+    const anterior = meses[paraNome(numero - 1)];
+    const antes = anterior && anterior.categorias;
+    const lista = Object.entries(meses[escolhido].categorias)
+        .filter(([, valor]) => valor > 0)
+        .sort((a, b) => b[1] - a[1]);
+
+    document.querySelector('#lista-categorias').replaceChildren(...lista.map(([nome, valor]) => criarCategoria(
+        nome, valor, lista[0][1],
+        antes ? compararCategoria(valor, antes[nome], NOMES_DOS_MESES[(numero - 1) % 12]) : ''
+    )));
+}
+
+mesCategorias.addEventListener('change', mostrarCategorias);
 
 /* Retiradas: diminuem o total, mas não mexem nos meses nem na curva */
 const CHAVE_RETIRADAS = 'una-retiradas';
@@ -784,6 +891,7 @@ function comemorar(numero, totalAntes) {
     }
 
     totalAntesDeUnir = totalAntes;
+    document.querySelector('#lembrete-unido').hidden = Boolean(localStorage.getItem(CHAVE_LEMBRETE));
     document.querySelector('#titulo-unido').textContent = nome[0].toUpperCase() + nome.slice(1) + ' unido';
     document.querySelector('#frase-unido').textContent = frase;
     document.querySelector('#total-unido').textContent = 'Você tem ' + emReais.format(calcularTotal()) + ' guardado.';

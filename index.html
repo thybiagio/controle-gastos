@@ -11,10 +11,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap">
-    <link rel="stylesheet" href="style.css?v=7">
-    <script src="movimento.js?v=7" defer></script>
-    <script src="app.js?v=7" defer></script>
-    <script src="fatura.js?v=7" defer></script>
+    <link rel="stylesheet" href="style.css?v=8">
+    <script src="movimento.js?v=8" defer></script>
+    <script src="planos.js?v=8" defer></script>
+    <script src="fatura.js?v=8" defer></script>
+    <script src="app.js?v=8" defer></script>
 </head>
 <body class="abrindo">
 
@@ -35,7 +36,21 @@
         </div>
 
         <p id="frase" class="frase"></p>
-        <button type="button" class="botao-texto" id="abrir-retirada">Tirar da poupança</button>
+
+        <button type="button" class="lista cartao-meta" id="cartao-meta" hidden>
+            <span class="linha">
+                <strong id="nome-meta" class="conta-nome"></strong>
+                <span id="valor-meta" class="conta-valor"></span>
+            </span>
+            <span class="trilho trilho-meta"><span id="barra-meta" class="barra"></span></span>
+            <span id="frase-meta"></span>
+        </button>
+
+        <div class="acoes">
+            <button type="button" class="botao-texto" id="criar-meta">Criar uma meta</button>
+            <button type="button" class="botao-texto" id="abrir-lembrete">Lembrete mensal</button>
+            <button type="button" class="botao-texto" id="abrir-retirada">Tirar da poupança</button>
+        </div>
     </section>
 
     <section id="atualizar" class="tela">
@@ -88,6 +103,14 @@
             <p id="origem-proximo"></p>
         </div>
 
+        <form id="form-sugestoes" class="lista cartao-lista" hidden>
+            <h2>Parcelas da fatura</h2>
+            <p>Marque as que entram na previsão.</p>
+            <div id="lista-sugestoes"></div>
+            <button type="submit" class="botao">Adicionar</button>
+            <button type="button" class="botao botao-claro" id="recusar-sugestoes">Agora não</button>
+        </form>
+
         <div class="lista">
             <div class="linha">
                 <span>Salário</span>
@@ -98,6 +121,18 @@
                 <strong id="mercado-proximo" class="conta-valor">R$ 0,00</strong>
             </div>
             <ul id="lista-contas" class="contas"></ul>
+        </div>
+
+        <div id="cartao-teto" class="lista cartao-lista" hidden>
+            <h2>Teto da fatura</h2>
+            <label class="linha">Quero guardar
+                <input class="campo" id="campo-alvo" inputmode="decimal" autocomplete="off" placeholder="0,00">
+            </label>
+            <div class="linha" id="linha-teto">
+                <span id="nome-teto"></span>
+                <strong id="valor-teto" class="conta-valor"></strong>
+            </div>
+            <p id="frase-teto" role="status"></p>
         </div>
 
         <p id="dica-proximo" class="dica"></p>
@@ -112,6 +147,9 @@
             </label>
             <label class="linha">Parcelas que faltam
                 <input class="campo" name="parcelas" type="number" inputmode="numeric" min="1" max="420" placeholder="todo mês">
+            </label>
+            <label class="linha">Vem na fatura do cartão
+                <input class="marca" name="cartao" type="checkbox">
             </label>
             <button type="submit" class="botao">Adicionar</button>
             <p id="aviso-conta" role="status"></p>
@@ -142,6 +180,14 @@
             <div id="lista-meses"></div>
         </div>
 
+        <div class="lista cartao-lista" id="cartao-categorias" hidden>
+            <h2>Para onde foi o cartão</h2>
+            <label class="linha">Fatura de
+                <select class="campo campo-mes" id="mes-categorias"></select>
+            </label>
+            <ul id="lista-categorias" class="contas"></ul>
+        </div>
+
         <div class="lista cartao-lista">
             <h2>Conquistas</h2>
             <ul id="lista-conquistas" class="conquistas"></ul>
@@ -154,7 +200,7 @@
 
         <div class="lista backup">
             <h2>Backup</h2>
-            <p>Um arquivo com todos os seus meses, contas e retiradas. Guarde num lugar seguro.</p>
+            <p>Um arquivo com todos os seus dados da Una. Guarde num lugar seguro.</p>
             <button type="button" class="botao" id="fazer-backup">Fazer backup</button>
             <button type="button" class="botao botao-claro" id="restaurar-backup">Restaurar backup</button>
             <input type="file" id="arquivo-backup" accept=".json,application/json" hidden>
@@ -175,6 +221,35 @@
     </form>
 </dialog>
 
+<dialog id="janela-meta" class="janela" aria-labelledby="titulo-meta">
+    <form id="form-meta">
+        <h2 id="titulo-meta">Sua meta</h2>
+        <label class="linha">Nome
+            <input class="campo campo-texto" name="nome" maxlength="30" autocomplete="off" placeholder="Viagem" required>
+        </label>
+        <label class="linha">Quanto quer ter
+            <input class="campo" name="valor" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+        </label>
+        <p id="aviso-meta" role="status"></p>
+        <button type="submit" class="botao">Salvar</button>
+        <button type="button" class="botao botao-claro" id="cancelar-meta">Cancelar</button>
+        <button type="button" class="botao-texto" id="apagar-meta" hidden>Apagar a meta</button>
+    </form>
+</dialog>
+
+<dialog id="janela-lembrete" class="janela" aria-labelledby="titulo-lembrete">
+    <form id="form-lembrete">
+        <h2 id="titulo-lembrete">Lembrete mensal</h2>
+        <p>Um aviso no seu calendário, todo mês, às 9h.</p>
+        <label class="linha">Dia, de 1 a 28
+            <input class="campo" name="dia" type="number" inputmode="numeric" min="1" max="28" placeholder="5" required>
+        </label>
+        <p id="aviso-lembrete" role="status"></p>
+        <button type="submit" class="botao">Pôr no calendário</button>
+        <button type="button" class="botao botao-claro" id="cancelar-lembrete">Fechar</button>
+    </form>
+</dialog>
+
 <dialog id="janela-unido" class="unido" aria-labelledby="titulo-unido">
     <p id="titulo-unido"></p>
     <p id="valor-unido" class="valor-unido"></p>
@@ -182,6 +257,7 @@
     <p id="frase-unido" class="frase-unido"></p>
     <p id="total-unido"></p>
     <button type="button" class="botao" id="fechar-unido">Ver no Início</button>
+    <button type="button" class="botao-texto" id="lembrete-unido">Criar lembrete mensal</button>
 </dialog>
 
 <nav class="abas" aria-label="Telas">
