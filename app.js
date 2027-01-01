@@ -59,6 +59,104 @@ formMes.addEventListener('input', () => {
     livrePrevia.textContent = emReais.format(livre);
 });
 
+/* Curva da Una: cada mês guardado é meia volta */
+const NOMES_DOS_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
+    'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+/* Troca "2026-10" por um número, para ficar fácil andar de mês em mês */
+function paraNumero(nome) {
+    const [ano, mes] = nome.split('-').map(Number);
+    return ano * 12 + mes - 1;
+}
+
+function paraNome(numero) {
+    const ano = Math.floor(numero / 12);
+    const mes = String(numero % 12 + 1).padStart(2, '0');
+    return ano + '-' + mes;
+}
+
+function guardadoEm(meses, numero) {
+    const mes = meses[paraNome(numero)];
+    return mes ? mes.guardado : 0;
+}
+
+/* Conta para trás até achar um mês sem guardar. O mês atual ainda em aberto não corta */
+function contarSequencia(meses, atual) {
+    let numero = meses[paraNome(atual)] ? atual : atual - 1;
+    let quantos = 0;
+
+    while (guardadoEm(meses, numero) > 0) {
+        quantos++;
+        numero--;
+    }
+
+    return quantos;
+}
+
+function desenharCurva(meses, atual) {
+    const primeiro = Math.min(atual, ...Object.keys(meses).map(paraNumero));
+    const inicio = Math.max(primeiro, atual - 10);
+    const doze = Array.from({ length: 12 }, (_, i) => inicio + i);
+    const maior = Math.max(...doze.map(numero => guardadoEm(meses, numero)));
+    let tracos = '';
+    let outros = '';
+    let voltas = 0;
+
+    doze.forEach((numero, i) => {
+        const x = 4 + i * 25;
+        const meio = x + 12.5;
+        const valor = guardadoEm(meses, numero);
+
+        if (valor > 0) {
+            const altura = 8 + 22 * valor / maior;
+
+            if (voltas === 0) {
+                tracos += ' M' + x + ' 36';
+            }
+
+            tracos += ' A12.5 ' + altura + ' 0 0 ' + (voltas % 2) + ' ' + (x + 25) + ' 36';
+            voltas++;
+        } else {
+            const passou = numero < atual || meses[paraNome(numero)];
+            voltas = 0;
+            outros += passou
+                ? '<circle cx="' + meio + '" cy="36" r="4"/>'
+                : '<line class="futuro" x1="' + (meio - 6) + '" y1="36" x2="' + (meio + 6) + '" y2="36"/>';
+        }
+
+        const classe = numero === atual ? ' class="atual"' : '';
+        outros += '<text' + classe + ' x="' + meio + '" y="90">' + NOMES_DOS_MESES[numero % 12][0] + '</text>';
+    });
+
+    const caminho = tracos ? '<path pathLength="1" d="' + tracos + '"/>' : '';
+    document.querySelector('#curva').innerHTML = caminho + outros;
+}
+
+function mostrarCurva(meses) {
+    const agora = new Date();
+    const atual = agora.getFullYear() * 12 + agora.getMonth();
+    const sequencia = contarSequencia(meses, atual);
+    let proximo = atual;
+
+    while (meses[paraNome(proximo)]) {
+        proximo++;
+    }
+
+    const convite = 'Una mais um em ' + NOMES_DOS_MESES[proximo % 12] + '.';
+    let frase = sequencia + ' meses unidos. ' + convite;
+
+    if (Object.keys(meses).length === 0) {
+        frase = 'Una o seu primeiro mês.';
+    } else if (sequencia === 0) {
+        frase = 'Recomeçar também conta. ' + convite;
+    } else if (sequencia === 1) {
+        frase = '1 mês guardado. ' + convite;
+    }
+
+    desenharCurva(meses, atual);
+    document.querySelector('#frase').textContent = frase;
+}
+
 /* Meses salvos no aparelho */
 const CHAVE = 'una-meses';
 const mesEscolhido = document.querySelector('#mes-escolhido');
@@ -88,6 +186,7 @@ function mostrarInicio() {
 
     totalGuardado.textContent = emReais.format(total);
     valorLivre.textContent = emReais.format(ultimo ? calcularLivre(ultimo) : 0);
+    mostrarCurva(meses);
 }
 
 const hoje = new Date();

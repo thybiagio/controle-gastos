@@ -292,3 +292,51 @@ h2 {
 #aviso-backup:not(:empty) {
   margin-top: 16px;
 }
+
+/* 14. Curva dos meses */
+.curva {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  fill: none;
+  stroke: var(--vinho);
+  stroke-width: 8;
+}
+
+.curva path {
+  animation: escrever 1.2s cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+
+.curva circle,
+.curva text {
+  fill: var(--vinho);
+  stroke: none;
+}
+
+.curva text {
+  font-size: 13px;
+  text-anchor: middle;
+}
+
+.curva .atual {
+  font-weight: 600;
+}
+
+.curva .futuro {
+  stroke-width: 4;
+  opacity: 0.5;
+}
+
+.frase {
+  margin-top: 24px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curva path {
+    animation: none;
+  }
+}
