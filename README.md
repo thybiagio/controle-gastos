@@ -72,14 +72,6 @@ Sem framework, sem etapa de build e sem dependências para instalar: o que está
 | **Google Fonts** | Baixar a letra Sora, que depois fica guardada no aparelho |
 | **GitHub Pages** | Publicar o site |
 
-## Detalhes que valem contar
-
-**A leitura da fatura confere o próprio resultado.** Num PDF, o texto é só um conjunto de palavras com posições. A Una procura "Total" e pega o valor na mesma linha; depois compara com o valor do topo da página. Se forem diferentes, não preenche nada. As categorias só valem se a soma de todas as compras for igual ao total.
-
-**As versões não se misturam.** O service worker guarda todos os arquivos do app de uma vez. Se um falhar, descarta a cópia nova e continua com a anterior.
-
-**O movimento é opcional.** Quem ativa "Reduzir movimento" no aparelho usa o app sem animações.
-
 ## Rodar no computador
 
 ```bash
