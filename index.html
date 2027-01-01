@@ -11,14 +11,21 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap">
-    <link rel="stylesheet" href="style.css?v=4">
-    <script src="app.js?v=4" defer></script>
+    <link rel="stylesheet" href="style.css?v=5">
+    <script src="movimento.js?v=5" defer></script>
+    <script src="app.js?v=5" defer></script>
 </head>
-<body>
+<body class="abrindo">
 
 <main>
     <section id="inicio" class="tela ativa">
-        <h1><img class="logo" src="marca/una-logo.svg" alt="Una" width="84" height="30"></h1>
+        <h1>
+            <svg class="logo" viewBox="0 0 296 106" width="84" height="30" role="img" aria-label="Una">
+                <path pathLength="1" d="M12 2V54A38 38 0 0 0 88 54V50A38 38 0 0 1 164 50V104"/>
+                <path pathLength="1" d="M244 14A39 39 0 0 0 244 92A39 39 0 0 0 244 14Z"/>
+                <path pathLength="1" d="M283 2V104"/>
+            </svg>
+        </h1>
 
         <div class="cartao-guardado">
             <p>Você tem guardado</p>
@@ -53,10 +60,11 @@
                 </label>
             </div>
 
-            <div class="cartao-guardado" role="status">
+            <div class="cartao-guardado">
                 <p>Vai para a poupança</p>
                 <p id="guardado-previa" class="valor-grande">R$ 0,00</p>
-                <p id="aviso-guardado"></p>
+                <svg id="curva-previa" class="curva curva-previa" viewBox="0 0 308 72" aria-hidden="true"></svg>
+                <p id="aviso-guardado" role="status"></p>
             </div>
 
             <button type="submit" class="botao">Unir este mês</button>
@@ -160,7 +168,17 @@
     </form>
 </dialog>
 
+<dialog id="janela-unido" class="unido" aria-labelledby="titulo-unido">
+    <p id="titulo-unido"></p>
+    <p id="valor-unido" class="valor-unido"></p>
+    <svg id="curva-unido" class="curva-unido" viewBox="0 0 390 260" aria-hidden="true"></svg>
+    <p id="frase-unido" class="frase-unido"></p>
+    <p id="total-unido"></p>
+    <button type="button" class="botao" id="fechar-unido">Ver no Início</button>
+</dialog>
+
 <nav class="abas" aria-label="Telas">
+    <span class="pilula" aria-hidden="true"></span>
     <button type="button" class="aba ativa" data-tela="inicio">
         <svg class="icone" viewBox="0 0 32 32" aria-hidden="true">
             <path pathLength="1" d="M5 28V14L16 4.5 27 14V28"/>

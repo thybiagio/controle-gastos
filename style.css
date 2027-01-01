@@ -16,6 +16,11 @@
   margin: 0;
 }
 
+/* Arrastar para o lado troca de tela, não volta a página do navegador */
+html {
+  overscroll-behavior-x: none;
+}
+
 body {
   min-height: 100vh;
   font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -45,6 +50,24 @@ h1 {
 
 .logo {
   display: block;
+  fill: none;
+  stroke: var(--vinho);
+  stroke-width: 22;
+}
+
+/* Ao abrir o app, o logo é escrito: primeiro o "un", depois o "a" */
+.abrindo .logo path {
+  animation: escrever 0.8s cubic-bezier(0.45, 0.05, 0.25, 1) backwards;
+}
+
+.abrindo .logo path:nth-child(2) {
+  animation-duration: 0.5s;
+  animation-delay: 0.65s;
+}
+
+.abrindo .logo path:nth-child(3) {
+  animation-duration: 0.3s;
+  animation-delay: 1.05s;
 }
 
 /* 5. Cartão coral: um por tela, sempre com o valor guardado */
@@ -84,6 +107,28 @@ h1 {
   padding-bottom: env(safe-area-inset-bottom);
   border-top: 1.5px solid var(--linha);
   background: var(--claro);
+  view-transition-name: abas;
+}
+
+/* O fundo coral desliza até a aba escolhida */
+.pilula {
+  position: absolute;
+  top: 0;
+  left: var(--lado);
+  display: grid;
+  place-items: center;
+  width: calc((100% - 2 * var(--lado)) / 4);
+  height: 72px;
+  transform: translateX(calc(var(--aba, 0) * 100%));
+  transition: transform 0.45s cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+
+.pilula::before {
+  content: "";
+  width: 60px;
+  height: 42px;
+  border-radius: 999px;
+  background: var(--coral);
 }
 
 .aba {
@@ -113,11 +158,10 @@ h1 {
   stroke-width: 3;
   stroke-linejoin: round;
   opacity: 0.6;
-  transition: background 0.3s, opacity 0.3s;
+  transition: opacity 0.3s;
 }
 
 .aba.ativa .icone {
-  background: var(--coral);
   opacity: 1;
 }
 
@@ -128,11 +172,11 @@ h1 {
 
 @keyframes escrever {
   from {
-    stroke-dasharray: 1 1;
-    stroke-dashoffset: 1;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.01;
   }
   to {
-    stroke-dasharray: 1 1;
+    stroke-dasharray: 1 2;
     stroke-dashoffset: 0;
   }
 }
@@ -153,7 +197,57 @@ h1 {
 
 .tela.ativa {
   display: block;
-  animation: entrar 0.4s ease-out;
+}
+
+/* A tela antiga sai por um lado e a nova entra pelo outro */
+::view-transition {
+  background: var(--claro);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: 0.38s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+
+::view-transition-old(root) {
+  animation-name: sair-de-lado;
+}
+
+::view-transition-new(root) {
+  animation-name: entrar-de-lado;
+}
+
+::view-transition-old(abas) {
+  display: none;
+}
+
+::view-transition-new(abas) {
+  animation: none;
+}
+
+@keyframes sair-de-lado {
+  30%,
+  to {
+    opacity: 0;
+  }
+  to {
+    transform: translateX(calc(var(--sentido, 1) * -28%));
+  }
+}
+
+@keyframes entrar-de-lado {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--sentido, 1) * 28%));
+  }
+}
+
+/* iPhones antigos não têm esse deslize: a tela só aparece suavemente */
+@supports not (view-transition-name: none) {
+  .tela.ativa {
+    animation: entrar 0.4s ease-out;
+  }
 }
 
 @keyframes entrar {
@@ -171,16 +265,16 @@ h1 {
 
 /* 10. Respeita quem prefere menos movimento */
 @media (prefers-reduced-motion: reduce) {
-  .tela.ativa {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 
-  .icone {
-    transition: none;
-  }
-
-  .aba.ativa .icone path {
-    animation: none;
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
@@ -240,7 +334,25 @@ h1 {
 /* 12. Escolha do mês */
 .linha-mes {
   margin-top: 0;
-  padding-top: 0;
+  padding: 0;
+}
+
+/* Medidas mais justas para o botão "Unir" caber sem rolar a tela */
+#atualizar .lista .linha {
+  padding: 6px 0;
+}
+
+#atualizar .lista .campo {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+#atualizar .cartao-guardado {
+  padding: 16px 22px;
+}
+
+#atualizar .botao {
+  margin-top: 12px;
 }
 
 .campo-mes {
@@ -291,6 +403,14 @@ h2 {
   animation: escrever 1.2s cubic-bezier(0.45, 0.05, 0.25, 1);
 }
 
+.curva-previa {
+  margin-top: 4px;
+}
+
+.curva-previa path {
+  animation: none;
+}
+
 .curva circle,
 .curva text {
   fill: var(--vinho);
@@ -317,12 +437,6 @@ h2 {
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.8px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .curva path {
-    animation: none;
-  }
 }
 
 /* 15. Próximo mês */
@@ -426,6 +540,14 @@ small {
   height: 14px;
   border-radius: 0 4px 4px 0;
   background: var(--vinho);
+  transform-origin: left;
+  animation: crescer 0.6s cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+}
+
+@keyframes crescer {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 .barra.vazia {
@@ -514,10 +636,108 @@ small {
 
 .janela::backdrop {
   background: rgba(59, 13, 28, 0.5);
+  transition: background 0.22s;
+  animation: surgir 0.3s ease-out;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .janela[open] {
-    animation: none;
+.janela.saindo::backdrop {
+  background: transparent;
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
   }
+}
+
+/* 18. Mês unido: a cor coral toma a tela e a curva se escreve */
+.unido {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 48px 28px 32px;
+  padding-top: calc(48px + env(safe-area-inset-top));
+  padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  border: 0;
+  overflow-x: hidden;
+  color: var(--vinho);
+  background: var(--coral);
+}
+
+.unido[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: tomar-a-tela 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.unido > * {
+  width: 100%;
+  max-width: 424px;
+}
+
+@keyframes tomar-a-tela {
+  from {
+    clip-path: circle(0 at 50% 80%);
+  }
+  to {
+    clip-path: circle(150% at 50% 80%);
+  }
+}
+
+.valor-unido {
+  font-size: clamp(30px, 11.5vw, 54px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -3px;
+  white-space: nowrap;
+}
+
+.curva-unido {
+  flex: 1;
+  width: calc(100% + 56px);
+  max-width: 480px;
+  min-height: 160px;
+  fill: none;
+  stroke: var(--vinho);
+  stroke-width: 24;
+}
+
+.curva-unido path {
+  animation: escrever 1.5s cubic-bezier(0.45, 0.05, 0.25, 1) 0.35s backwards;
+}
+
+.frase-unido {
+  margin-bottom: 8px;
+  font-size: 29px;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -1.5px;
+}
+
+.unido[open] .frase-unido,
+.unido[open] #total-unido,
+.unido[open] .botao {
+  animation: entrar 0.5s ease-out 1.3s backwards;
+}
+
+/* 19. Botões cedem um pouco ao toque */
+.botao,
+.botao-texto,
+.tirar,
+.mes-linha {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.botao:active {
+  transform: scale(0.97);
+}
+
+.botao-texto:active,
+.tirar:active,
+.mes-linha:active {
+  opacity: 0.6;
 }

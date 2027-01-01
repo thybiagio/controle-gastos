@@ -1,7 +1,15 @@
 const telas = document.querySelectorAll('.tela');
 const abas = document.querySelectorAll('.aba');
 
-function abrirTela(nome) { 
+const barraDeAbas = document.querySelector('.abas');
+const ordemDasTelas = [...abas].map(aba => aba.dataset.tela);
+let telaAtual = 'inicio';
+
+/* Mostra uma tela na hora, sem animação */
+function mostrarTela(nome) {
+    telaAtual = nome;
+    barraDeAbas.style.setProperty('--aba', ordemDasTelas.indexOf(nome));
+
     telas.forEach(tela => {
         tela.classList.toggle("ativa", tela.id === nome);
     });
@@ -12,7 +20,27 @@ function abrirTela(nome) {
         aba.setAttribute("aria-current", estaAtiva ? "page" : "false");
     });
 
-    window.scrollTo(0,0);
+    window.scrollTo(0, 0);
+}
+
+/* Desliza para o lado em que a aba está. Tocar na aba já aberta volta ao topo */
+function abrirTela(nome) {
+    if (nome === telaAtual) {
+        window.scrollTo({ top: 0, behavior: menosMovimento.matches ? 'auto' : 'smooth' });
+        return;
+    }
+
+    const lado = ordemDasTelas.indexOf(nome) > ordemDasTelas.indexOf(telaAtual) ? 1 : -1;
+    telaAtual = nome;
+    deslizar(lado, () => mostrarTela(nome));
+}
+
+function abrirVizinha(lado) {
+    const nome = ordemDasTelas[ordemDasTelas.indexOf(telaAtual) + lado];
+
+    if (nome) {
+        abrirTela(nome);
+    }
 }
 
 abas.forEach(aba => {
@@ -21,18 +49,28 @@ abas.forEach(aba => {
     });
 });
 
-abrirTela("inicio");
+mostrarTela('inicio');
 
 const formMes = document.querySelector('#form-mes');
 
 formMes.addEventListener('submit', evento => {
     evento.preventDefault();
+    const numero = paraNumero(mesEscolhido.value);
+    const jaGuardava = guardadoEm(lerMeses(), numero) > 0;
+    const totalAntes = calcularTotal();
     const mes = lerFormulario();
+
     mes.guardado = calcularGuardado(mes);
     salvarMes(mesEscolhido.value, mes);
     voltarAoMesAtual();
     atualizarTelas();
-    abrirTela('inicio');
+
+    /* A comemoração é só para um mês novo na linha, não para correções */
+    if (mes.guardado > 0 && !jaGuardava) {
+        comemorar(numero, totalAntes);
+    } else {
+        abrirTela('inicio');
+    }
 });
 
 const guardadoPrevia = document.querySelector('#guardado-previa');
@@ -70,7 +108,11 @@ formMes.addEventListener('input', () => {
     const mes = lerFormulario();
     const sobra = calcularSobra(mes);
 
-    guardadoPrevia.textContent = emReais.format(calcularGuardado(mes));
+    animar(guardadoPrevia, calcularGuardado(mes), valor => {
+        guardadoPrevia.textContent = emReais.format(valor);
+        mostrarPrevia(valor);
+    }, 400);
+
     avisoGuardado.textContent = sobra < 0 ? 'Passou ' + emReais.format(-sobra) + ' do salário.' : '';
 });
 
@@ -114,7 +156,7 @@ function contarSequencia(meses, atual) {
     return quantos;
 }
 
-function desenharCurva(meses, atual) {
+function desenharCurva(svg, meses, atual) {
     const primeiro = Math.min(atual, ...Object.keys(meses).map(paraNumero));
     const inicio = Math.max(primeiro, atual - 10);
     const doze = Array.from({ length: 12 }, (_, i) => inicio + i);
@@ -150,7 +192,17 @@ function desenharCurva(meses, atual) {
     });
 
     const caminho = tracos ? '<path pathLength="1" d="' + tracos + '"/>' : '';
-    document.querySelector('#curva').innerHTML = caminho + outros;
+    svg.innerHTML = caminho + outros;
+}
+
+/* Em Atualizar, o mês escolhido cresce na curva enquanto a pessoa digita */
+function mostrarPrevia(guardado) {
+    const nome = mesEscolhido.value;
+
+    if (nome) {
+        const meses = { ...lerMeses(), [nome]: { guardado } };
+        desenharCurva(document.querySelector('#curva-previa'), meses, paraNumero(nome));
+    }
 }
 
 function mostrarCurva(meses) {
@@ -173,7 +225,7 @@ function mostrarCurva(meses) {
         frase = '1 mês guardado. ' + convite;
     }
 
-    desenharCurva(meses, atual);
+    desenharCurva(document.querySelector('#curva'), meses, atual);
     document.querySelector('#frase').textContent = frase;
 }
 
@@ -195,7 +247,9 @@ function salvarMes(nome, mes) {
 function mostrarInicio() {
     const total = calcularTotal();
 
-    totalGuardado.textContent = emReais.format(total);
+    animar(totalGuardado, total, valor => {
+        totalGuardado.textContent = emReais.format(valor);
+    }, 900);
     botaoRetirada.hidden = total <= 0;
     mostrarCurva(lerMeses());
 }
@@ -535,7 +589,7 @@ function contarMeses(quantos) {
 }
 
 /* Uma linha por mês: nome, barra e valor. Tocar abre o mês para corrigir */
-function criarLinhaDoMes(meses, numero, maior) {
+function criarLinhaDoMes(meses, numero, maior, ordem) {
     const valor = guardadoEm(meses, numero);
     const registrado = meses[paraNome(numero)];
     const texto = registrado ? emReais.format(valor) : 'sem registro';
@@ -545,6 +599,7 @@ function criarLinhaDoMes(meses, numero, maior) {
 
     if (valor > 0) {
         barra.style.width = 100 * valor / maior + '%';
+        barra.style.animationDelay = Math.min(ordem, 11) * 40 + 'ms';
     }
 
     linha.type = 'button';
@@ -561,7 +616,7 @@ function mostrarMeses(meses, periodo) {
     let anoAnterior = null;
     lista.replaceChildren();
 
-    for (const numero of [...periodo].reverse()) {
+    [...periodo].reverse().forEach((numero, ordem) => {
         const ano = Math.floor(numero / 12);
 
         if (ano !== anoAnterior) {
@@ -569,8 +624,8 @@ function mostrarMeses(meses, periodo) {
             anoAnterior = ano;
         }
 
-        lista.append(criarLinhaDoMes(meses, numero, maior));
-    }
+        lista.append(criarLinhaDoMes(meses, numero, maior, ordem));
+    });
 
     if (periodo.length === 0) {
         lista.append(criar('p', '', 'Os meses que você unir aparecem aqui.'));
@@ -671,7 +726,7 @@ botaoRetirada.addEventListener('click', () => {
 });
 
 formRetirada.addEventListener('input', explicarRetirada);
-document.querySelector('#cancelar-retirada').addEventListener('click', () => janelaRetirada.close());
+document.querySelector('#cancelar-retirada').addEventListener('click', () => fecharJanela(janelaRetirada));
 
 formRetirada.addEventListener('submit', evento => {
     evento.preventDefault();
@@ -689,8 +744,65 @@ formRetirada.addEventListener('submit', evento => {
 
     const dia = String(new Date().getDate()).padStart(2, '0');
     salvarRetiradas([...lerRetiradas(), { valor, data: paraNome(mesAtual()) + '-' + dia }]);
-    janelaRetirada.close();
+    fecharJanela(janelaRetirada);
     atualizarTelas();
+});
+
+/* Mês unido: a curva se escreve até o mês novo, em tela cheia */
+const janelaUnido = document.querySelector('#janela-unido');
+const valorUnido = document.querySelector('#valor-unido');
+let totalAntesDeUnir = 0;
+
+/* Desenha as últimas voltas da sequência, no máximo cinco */
+function desenharCurvaGrande(meses, numero, sequencia) {
+    const quantas = Math.min(5, sequencia);
+    const valores = Array.from({ length: quantas }, (_, i) => guardadoEm(meses, numero - quantas + 1 + i));
+    const maior = Math.max(...valores);
+    const largura = quantas * 78;
+    /* Centraliza, mas sempre deixa a ponta do mês novo à vista */
+    const comeco = Math.min((390 - largura) / 2, 366 - largura);
+    let caminho = 'M' + comeco + ' 130';
+
+    valores.forEach((valor, i) => {
+        caminho += ' a39 ' + (35 + 80 * valor / maior) + ' 0 0 ' + (i % 2) + ' 78 0';
+    });
+
+    document.querySelector('#curva-unido').innerHTML = '<path pathLength="1" d="' + caminho + '"/>';
+}
+
+function comemorar(numero, totalAntes) {
+    const meses = lerMeses();
+    const sequencia = contarSequencia(meses, numero);
+    const nome = NOMES_DOS_MESES[numero % 12];
+    let frase = sequencia + ' meses, um traço só.';
+
+    if (Object.keys(meses).length === 1) {
+        frase = 'O primeiro traço da sua linha.';
+    } else if (sequencia === 1) {
+        frase = 'Recomeçar também conta.';
+    }
+
+    totalAntesDeUnir = totalAntes;
+    document.querySelector('#titulo-unido').textContent = nome[0].toUpperCase() + nome.slice(1) + ' unido';
+    document.querySelector('#frase-unido').textContent = frase;
+    document.querySelector('#total-unido').textContent = 'Você tem ' + emReais.format(calcularTotal()) + ' guardado.';
+    desenharCurvaGrande(meses, numero, sequencia);
+
+    valoresNaTela.delete(valorUnido);
+    animar(valorUnido, guardadoEm(meses, numero), valor => {
+        valorUnido.textContent = '+' + emReais.format(valor);
+    }, 1400);
+
+    janelaUnido.showModal();
+    mostrarTela('inicio');
+}
+
+document.querySelector('#fechar-unido').addEventListener('click', () => fecharJanela(janelaUnido));
+
+/* De volta ao Início, o total sobe a partir do que era antes */
+janelaUnido.addEventListener('close', () => {
+    valoresNaTela.set(totalGuardado, { valor: totalAntesDeUnir });
+    mostrarInicio();
 });
 
 /* Abre um mês do histórico na tela Atualizar */
