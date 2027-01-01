@@ -1,6 +1,6 @@
 /* Una sem internet: guarda no aparelho uma cópia completa de cada versão.
    A cada publicação, VERSAO muda junto com o "?v=" do index.html */
-const VERSAO = 12;
+const VERSAO = 13;
 const CAIXA = 'una-app-' + VERSAO;
 
 /* O leitor de PDF é grande e quase não muda: fica numa caixa separada */
@@ -10,11 +10,11 @@ const LEITOR = ['leitor/pdf.min.mjs', 'leitor/pdf.worker.min.mjs'];
 const FONTE = 'https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap';
 const ARQUIVOS = [
     'style.css?v=' + VERSAO,
-    'movimento.js?v=' + VERSAO,
-    'app.js?v=' + VERSAO,
-    'contas.js?v=' + VERSAO,
-    'planos.js?v=' + VERSAO,
-    'fatura.js?v=' + VERSAO,
+    'js/movimento.js?v=' + VERSAO,
+    'js/app.js?v=' + VERSAO,
+    'js/contas.js?v=' + VERSAO,
+    'js/planos.js?v=' + VERSAO,
+    'js/fatura.js?v=' + VERSAO,
     'manifest.webmanifest',
     'marca/una-icone.svg',
     'marca/una-icone-180.png'
@@ -25,7 +25,7 @@ async function guardarApp() {
     const pagina = await fetch('./', { cache: 'reload' });
     const html = await pagina.clone().text();
 
-    if (!pagina.ok || !html.includes('app.js?v=' + VERSAO + '"')) {
+    if (!pagina.ok || !html.includes('js/app.js?v=' + VERSAO + '"')) {
         throw new Error('O site ainda está mudando de versão.');
     }
 

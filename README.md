@@ -90,11 +90,11 @@ Depois, abra `http://localhost:8000`. É preciso um servidor local porque a leit
 | --- | --- |
 | `index.html` | As quatro telas e as janelas |
 | `style.css` | Cores, medidas e animações da marca |
-| `app.js` | Meses, contas, histórico e backup |
-| `contas.js` | Contas fixas e parcelas do cartão |
-| `planos.js` | Teto de gastos, meta e lembrete |
-| `fatura.js` | Leitura da fatura em PDF |
-| `movimento.js` | Transições, gestos e ícones que se expandem |
+| `js/app.js` | Meses, contas, histórico e backup |
+| `js/contas.js` | Contas fixas e parcelas do cartão |
+| `js/planos.js` | Teto de gastos, meta e lembrete |
+| `js/fatura.js` | Leitura da fatura em PDF |
+| `js/movimento.js` | Transições, gestos e ícones que se expandem |
 | `sw.js` | Funcionamento sem internet |
 | `leitor/` | pdf.js |
 | `lembretes/` | Um evento de calendário para cada dia, de 1 a 28 |

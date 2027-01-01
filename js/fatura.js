@@ -6,7 +6,7 @@ class ErroDaFatura extends Error {}
 
 /* O leitor é grande, então só é carregado quando alguém escolhe um PDF */
 async function carregarLeitor() {
-    const leitor = await import('./leitor/pdf.min.mjs');
+    const leitor = await import('../leitor/pdf.min.mjs');
     leitor.GlobalWorkerOptions.workerSrc = new URL('leitor/pdf.worker.min.mjs', document.baseURI).href;
     return leitor;
 }
