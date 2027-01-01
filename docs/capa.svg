@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 480" role="img" aria-label="Una">
+  <defs><clipPath id="cartao"><rect width="1280" height="480" rx="48"/></clipPath></defs>
+  <g clip-path="url(#cartao)" fill="none" stroke="#3b0d1c">
+    <rect width="1280" height="480" fill="#ff7152" stroke="none"/>
+    <g transform="translate(315 62) scale(2.2)" stroke-width="22">
+      <path d="M12 2V54A38 38 0 0 0 88 54V50A38 38 0 0 1 164 50V104"/>
+      <path d="M244 14A39 39 0 0 0 244 92A39 39 0 0 0 244 14Z"/>
+      <path d="M283 2V104"/>
+    </g>
+    <path d="M-24 392 a42 14 0 0 1 84 0 a42 18 0 0 0 84 0 a42 24 0 0 1 84 0 a42 20 0 0 0 84 0 a42 32 0 0 1 84 0 a42 38 0 0 0 84 0 a42 34 0 0 1 84 0 a42 46 0 0 0 84 0 a42 52 0 0 1 84 0 a42 58 0 0 0 84 0" stroke-width="16"/>
+    <path d="M842 392h32M906 392h32M970 392h32M1034 392h32M1098 392h32M1162 392h32M1226 392h32" stroke-width="8" opacity=".5"/>
+  </g>
+</svg>
