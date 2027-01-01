@@ -1,12 +1,18 @@
 /* Una sem internet: guarda no aparelho uma cópia completa de cada versão.
    A cada publicação, VERSAO muda junto com o "?v=" do index.html */
-const VERSAO = 6;
+const VERSAO = 7;
 const CAIXA = 'una-app-' + VERSAO;
+
+/* O leitor de PDF é grande e quase não muda: fica numa caixa separada */
+const CAIXA_LEITOR = 'una-leitor-6.5.438';
+const LEITOR = ['leitor/pdf.min.mjs', 'leitor/pdf.worker.min.mjs'];
+
 const FONTE = 'https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap';
 const ARQUIVOS = [
     'style.css?v=' + VERSAO,
     'movimento.js?v=' + VERSAO,
     'app.js?v=' + VERSAO,
+    'fatura.js?v=' + VERSAO,
     'manifest.webmanifest',
     'marca/una-icone.svg',
     'marca/una-icone-180.png'
@@ -25,6 +31,22 @@ async function guardarApp() {
     await caixa.addAll(ARQUIVOS.map(arquivo => new Request(arquivo, { cache: 'reload' })));
     await caixa.put('./', pagina);
     await guardarFonte(caixa);
+    await guardarLeitor();
+}
+
+/* Sem o leitor o app funciona igual, só não lê a fatura sem internet */
+async function guardarLeitor() {
+    if (await caches.has(CAIXA_LEITOR)) {
+        return;
+    }
+
+    try {
+        const caixa = await caches.open(CAIXA_LEITOR);
+        await caixa.addAll(LEITOR);
+    } catch (erro) {
+        await caches.delete(CAIXA_LEITOR);
+        console.warn('O leitor de PDF não foi guardado.', erro);
+    }
 }
 
 /* A letra vem do Google. Se ela falhar, o app funciona com a letra do aparelho */
@@ -45,8 +67,9 @@ async function guardarFonte(caixa) {
 /* Apaga as cópias velhas da Una. A anterior fica, porque pode estar aberta */
 async function apagarAntigas() {
     const nomes = await caches.keys();
-    const antigas = nomes.filter(nome => nome.startsWith('una-app-')
-        && Number(nome.replace('una-app-', '')) < VERSAO - 1);
+    const antigas = nomes.filter(nome => (nome.startsWith('una-app-')
+        && Number(nome.replace('una-app-', '')) < VERSAO - 1)
+        || (nome.startsWith('una-leitor-') && nome !== CAIXA_LEITOR));
     await Promise.all(antigas.map(nome => caches.delete(nome)));
 }
 

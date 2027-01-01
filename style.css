@@ -741,3 +741,20 @@ small {
 .mes-linha:active {
   opacity: 0.6;
 }
+
+/* 20. Leitura da fatura */
+.botao-fatura {
+  display: block;
+  min-height: 32px;
+  margin-top: 0;
+  font-size: 14px;
+}
+
+.botao-fatura:disabled {
+  opacity: 0.5;
+}
+
+#aviso-fatura:not(:empty) {
+  padding: 12px 0;
+  border-top: 1.5px solid var(--linha);
+}

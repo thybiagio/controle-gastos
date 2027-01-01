@@ -11,9 +11,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap">
-    <link rel="stylesheet" href="style.css?v=6">
-    <script src="movimento.js?v=6" defer></script>
-    <script src="app.js?v=6" defer></script>
+    <link rel="stylesheet" href="style.css?v=7">
+    <script src="movimento.js?v=7" defer></script>
+    <script src="app.js?v=7" defer></script>
+    <script src="fatura.js?v=7" defer></script>
 </head>
 <body class="abrindo">
 
@@ -52,12 +53,18 @@
                 <label class="linha">Contas fixas
                     <input class="campo" name="fixos" inputmode="decimal" autocomplete="off" placeholder="0,00">
                 </label>
-                <label class="linha">Fatura do cartão
-                    <input class="campo" name="fatura" inputmode="decimal" autocomplete="off" placeholder="0,00">
-                </label>
+                <div class="linha">
+                    <div>
+                        <label for="campo-fatura">Fatura do cartão</label>
+                        <button type="button" class="botao-texto botao-fatura" id="ler-fatura">Ler do PDF</button>
+                        <input type="file" id="arquivo-fatura" accept=".pdf,application/pdf" hidden>
+                    </div>
+                    <input class="campo" id="campo-fatura" name="fatura" inputmode="decimal" autocomplete="off" placeholder="0,00">
+                </div>
                 <label class="linha">Para o mercado
                     <input class="campo" name="mercado" inputmode="decimal" autocomplete="off" placeholder="0,00">
                 </label>
+                <p id="aviso-fatura" role="status"></p>
             </div>
 
             <div class="cartao-guardado">

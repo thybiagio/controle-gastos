@@ -284,6 +284,7 @@ function preencherFormulario() {
     }
 
     temRascunho = false;
+    document.querySelector('#aviso-fatura').textContent = '';
     botaoApagar.hidden = !salvo;
     formMes.dispatchEvent(new Event('input'));
 
