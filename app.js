@@ -837,3 +837,29 @@ function atualizarTelas() {
 }
 
 atualizarTelas();
+
+
+/* Abrir sem internet: o sw.js guarda a cópia do app neste aparelho */
+async function prepararSemInternet() {
+    try {
+        const registro = await navigator.serviceWorker.register('sw.js');
+
+        /* Ao voltar para o app, procura uma versão nova */
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                registro.update().catch(() => {});
+            }
+        });
+    } catch (erro) {
+        console.warn('O app não vai abrir sem internet.', erro);
+    }
+
+    /* Pede ao aparelho para não apagar os dados quando faltar espaço */
+    if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist();
+    }
+}
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', prepararSemInternet);
+}
