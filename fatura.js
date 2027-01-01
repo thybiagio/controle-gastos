@@ -242,7 +242,7 @@ function guardarSugestoes(parcelas, vencimento) {
     const novas = [];
 
     for (const { nome, valor, faltam } of parcelas) {
-        const conta = { nome, valor, ultimo: paraNome(daFatura + faltam), cartao: true };
+        const conta = { nome, valor, ultimo: paraNome(daFatura + faltam) };
         const igual = naLista.findIndex(outra => outra.ultimo === conta.ultimo && Math.abs(outra.valor - valor) < 0.05);
 
         if (igual >= 0) {

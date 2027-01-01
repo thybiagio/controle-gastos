@@ -362,8 +362,7 @@ const FORMATO_DO_MES = /^20\d{2}-(0[1-9]|1[0-2])$/;
 
 function contaValida(conta) {
     return conta && typeof conta.nome === 'string' && Number.isFinite(conta.valor)
-        && (conta.ultimo === null || FORMATO_DO_MES.test(conta.ultimo))
-        && (conta.cartao === undefined || typeof conta.cartao === 'boolean');
+        && (conta.ultimo === null || FORMATO_DO_MES.test(conta.ultimo));
 }
 
 function retiradaValida(retirada) {
@@ -492,15 +491,13 @@ function nomeCurto(numero) {
 }
 
 function explicarPrazo(conta) {
-    const onde = vemNoCartao(conta) ? ', no cartão' : '';
-
     if (!conta.ultimo) {
-        return 'todo mês' + onde;
+        return 'todo mês';
     }
 
     const ultimo = paraNumero(conta.ultimo);
     const faltam = ultimo - mesAtual();
-    return (faltam === 1 ? 'última parcela' : 'faltam ' + faltam + ', até ' + nomeCurto(ultimo)) + onde;
+    return faltam === 1 ? 'última parcela' : 'faltam ' + faltam + ', até ' + nomeCurto(ultimo);
 }
 
 /* Linha com nome, detalhe, valor e um × para apagar */
@@ -585,7 +582,7 @@ formConta.addEventListener('submit', evento => {
     }
 
     const ultimo = parcelas > 0 ? paraNome(mesAtual() + parcelas) : null;
-    salvarContas([...lerContas(), { nome, valor, ultimo, cartao: dados.has('cartao') }]);
+    salvarContas([...lerContas(), { nome, valor, ultimo }]);
     formConta.reset();
     avisoConta.textContent = nome + ' entrou na lista.';
     mostrarProximo();

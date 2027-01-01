@@ -11,11 +11,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap">
-    <link rel="stylesheet" href="style.css?v=8">
-    <script src="movimento.js?v=8" defer></script>
-    <script src="planos.js?v=8" defer></script>
-    <script src="fatura.js?v=8" defer></script>
-    <script src="app.js?v=8" defer></script>
+    <link rel="stylesheet" href="style.css?v=9">
+    <script src="movimento.js?v=9" defer></script>
+    <script src="planos.js?v=9" defer></script>
+    <script src="fatura.js?v=9" defer></script>
+    <script src="app.js?v=9" defer></script>
 </head>
 <body class="abrindo">
 
@@ -124,13 +124,23 @@
         </div>
 
         <div id="cartao-teto" class="lista cartao-lista" hidden>
-            <h2>Teto da fatura</h2>
+            <h2>Teto de gastos</h2>
             <label class="linha">Quero guardar
                 <input class="campo" id="campo-alvo" inputmode="decimal" autocomplete="off" placeholder="0,00">
             </label>
-            <div class="linha" id="linha-teto">
-                <span id="nome-teto"></span>
-                <strong id="valor-teto" class="conta-valor"></strong>
+            <div id="linhas-teto">
+                <div class="linha">
+                    <span>Gastos podem chegar a</span>
+                    <strong id="valor-teto" class="conta-valor"></strong>
+                </div>
+                <div class="linha">
+                    <span>Contas e mercado</span>
+                    <span id="certo-teto" class="conta-valor"></span>
+                </div>
+                <div class="linha">
+                    <span>Ainda pode gastar</span>
+                    <strong id="livre-teto" class="conta-valor"></strong>
+                </div>
             </div>
             <p id="frase-teto" role="status"></p>
         </div>
@@ -147,9 +157,6 @@
             </label>
             <label class="linha">Parcelas que faltam
                 <input class="campo" name="parcelas" type="number" inputmode="numeric" min="1" max="420" placeholder="todo mês">
-            </label>
-            <label class="linha">Vem na fatura do cartão
-                <input class="marca" name="cartao" type="checkbox">
             </label>
             <button type="submit" class="botao">Adicionar</button>
             <p id="aviso-conta" role="status"></p>

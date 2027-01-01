@@ -794,7 +794,11 @@ small {
   background: var(--linha);
 }
 
-/* 22. Teto da fatura e parcelas sugeridas */
+/* 22. Teto de gastos e parcelas sugeridas */
+#linhas-teto .linha:first-child {
+  border-top: 1.5px solid var(--linha);
+}
+
 #frase-teto {
   padding-top: 10px;
   border-top: 1.5px solid var(--linha);

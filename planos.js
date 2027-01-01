@@ -1,6 +1,6 @@
-/* Planos: o teto da fatura, a meta e o lembrete mensal */
+/* Planos: o teto de gastos, a meta e o lembrete mensal */
 
-/* Teto da fatura: até onde o cartão pode ir para guardar o valor escolhido */
+/* Teto de gastos: até onde tudo junto pode ir para guardar o valor escolhido */
 const CHAVE_ALVO = 'una-alvo';
 const campoAlvo = document.querySelector('#campo-alvo');
 
@@ -12,41 +12,31 @@ function salvarAlvo(valor) {
     localStorage.setItem(CHAVE_ALVO, JSON.stringify(valor));
 }
 
-/* Contas antigas não dizem se são do cartão. Nelas, parcela conta como cartão */
-function vemNoCartao(conta) {
-    return conta.cartao === undefined ? Boolean(conta.ultimo) : conta.cartao;
-}
-
 function somarContas(contas) {
     return contas.reduce((soma, conta) => soma + conta.valor, 0);
 }
 
+/* O teto é o salário menos o que se quer guardar. Contas, mercado e cartão cabem nele */
 function mostrarTeto(salario, mercado, contas) {
     const alvo = lerAlvo();
-    const jaNoCartao = somarContas(contas.filter(vemNoCartao));
-    const foraDoCartao = somarContas(contas) - jaNoCartao;
-    const maximo = Math.round((salario - mercado - foraDoCartao) * 100) / 100;
-    const teto = maximo - alvo;
-    const livre = Math.round((teto - jaNoCartao) * 100) / 100;
-    const cabe = alvo > 0 && livre >= 0;
-    let frase = 'Passando disso, você guarda menos.';
+    const certo = mercado + somarContas(contas);
+    const maximo = Math.round((salario - certo) * 100) / 100;
+    const livre = Math.round((maximo - alvo) * 100) / 100;
+    let frase = 'O teto junta contas fixas, mercado e cartão.';
 
     if (alvo <= 0) {
-        frase = 'Escreva um valor para ver até onde o cartão pode ir.';
-    } else if (maximo <= jaNoCartao) {
+        frase = 'Escreva um valor para ver até onde os gastos podem ir.';
+    } else if (maximo <= 0) {
         frase = 'As contas já ocupam todo o salário. Mês difícil? Una pouco.';
     } else if (livre < 0) {
-        frase = 'Esse valor não cabe. O máximo é ' + emReais.format(maximo - jaNoCartao) + ', sem compras novas.';
-    } else if (jaNoCartao > 0) {
-        frase = emReais.format(jaNoCartao) + ' já estão certos no cartão. Sobram '
-            + emReais.format(livre) + ' para compras novas.';
+        frase = 'Esse valor não cabe. O máximo é ' + emReais.format(maximo) + ', sem outros gastos.';
     }
 
     document.querySelector('#cartao-teto').hidden = salario <= 0;
-    document.querySelector('#linha-teto').hidden = !cabe;
-    document.querySelector('#nome-teto').textContent = 'A fatura de '
-        + NOMES_DOS_MESES[(mesAtual() + 1) % 12] + ' pode chegar a';
-    document.querySelector('#valor-teto').textContent = emReais.format(teto);
+    document.querySelector('#linhas-teto').hidden = alvo <= 0 || livre < 0;
+    document.querySelector('#valor-teto').textContent = emReais.format(salario - alvo);
+    document.querySelector('#certo-teto').textContent = emReais.format(certo);
+    document.querySelector('#livre-teto').textContent = emReais.format(livre);
     document.querySelector('#frase-teto').textContent = frase;
 
     /* Não troca o texto enquanto a pessoa digita */
